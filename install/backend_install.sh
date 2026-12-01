@@ -443,32 +443,32 @@ EOF
         fi
     done
 
-    # GNOME/Mutter mantiene el teclado en GSettings y no usa Xorg ni las variables
-    install -d "$TARGETDIR/etc/xdg/autostart" "$TARGETDIR/usr/libexec"
-    cat > "$TARGETDIR/usr/libexec/kron-wayland-keyboard" <<EOF
-#!/bin/sh
-# Apply the installer-selected keyboard layout in GNOME Wayland sessions.
-command -v gsettings >/dev/null 2>&1 || exit 0
-[ "\${XDG_CURRENT_DESKTOP:-}" = "GNOME" ] || exit 0
-if [ -n "$XKB_VARIANT" ]; then
-    gsettings set org.gnome.desktop.input-sources sources "[('xkb', '${XKB_LAYOUT}+${XKB_VARIANT}')]" || exit 0
-else
-    gsettings set org.gnome.desktop.input-sources sources "[('xkb', '${XKB_LAYOUT}')]" || exit 0
-fi
-EOF
-    chmod 0755 "$TARGETDIR/usr/libexec/kron-wayland-keyboard"
+    # GNOME/Mutter: valor por defecto a nivel de sistema vía dconf.
+    # Es un default, no un lock: el usuario puede cambiarlo y se respeta.
+    install -d "$TARGETDIR/etc/dconf/db/local.d" "$TARGETDIR/etc/dconf/profile"
 
-    cat > "$TARGETDIR/etc/xdg/autostart/kron-wayland-keyboard.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=Kron keyboard layout
-Comment=Apply the selected keyboard layout in GNOME Wayland
-Exec=/usr/libexec/kron-wayland-keyboard
-OnlyShowIn=GNOME;
-NoDisplay=true
-X-GNOME-Autostart-enabled=true
+    local xkb_source="$XKB_LAYOUT"
+    [ -n "$XKB_VARIANT" ] && xkb_source="${XKB_LAYOUT}+${XKB_VARIANT}"
+
+    cat > "$TARGETDIR/etc/dconf/db/local.d/00-kron-keyboard" <<EOF
+[org/gnome/desktop/input-sources]
+sources=[('xkb', '${xkb_source}')]
 EOF
-    chmod 0644 "$TARGETDIR/etc/xdg/autostart/kron-wayland-keyboard.desktop"
+    chmod 0644 "$TARGETDIR/etc/dconf/db/local.d/00-kron-keyboard"
+
+    # Perfil que hace que dconf lea la base de datos "local"
+    local dconf_profile="$TARGETDIR/etc/dconf/profile/user"
+    if [ ! -f "$dconf_profile" ]; then
+        printf 'user-db:user\nsystem-db:local\n' > "$dconf_profile"
+    elif ! grep -qx 'system-db:local' "$dconf_profile"; then
+        printf 'system-db:local\n' >> "$dconf_profile"
+    fi
+    chmod 0644 "$dconf_profile"
+
+    if [ -x "$TARGETDIR/usr/bin/dconf" ]; then
+        chroot "$TARGETDIR" dconf update \
+            || echo "WARNING: dconf update falló; GNOME usará el teclado por defecto" >&2
+    fi
 
     # KDE Plasma - kxkbrc en skel para nuevos usuarios
     install -d "$TARGETDIR/etc/skel/.config"

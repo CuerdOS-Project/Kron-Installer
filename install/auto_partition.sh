@@ -32,24 +32,43 @@ if [ -e /sys/firmware/efi ]; then
     EFI=1
 fi
 
+# Detectar GPU NVIDIA (vendor 0x10de, clase PCI 0x03xx = controlador de pantalla)
+NVIDIA=0
+for dev in /sys/bus/pci/devices/*; do
+    [ -r "$dev/vendor" ] && [ -r "$dev/class" ] || continue
+    if [ "$(cat "$dev/vendor")" = "0x10de" ] && [[ "$(cat "$dev/class")" == 0x03* ]]; then
+        NVIDIA=1
+        break
+    fi
+done
+
+# Tamaño de la ESP: 1 GiB por defecto, 2 GiB si hay NVIDIA
+# (los drivers/initramfs de NVIDIA ocupan más espacio en /boot)
+if [ $NVIDIA -eq 1 ]; then
+    ESP_MIB=2048
+else
+    ESP_MIB=1024
+fi
+echo "ESP de ${ESP_MIB} MiB (NVIDIA detectada: $NVIDIA)"
+
 # Advertencia: borra TODO en el disco
 sgdisk --zap-all "$DISK"
 
 if [ $EFI -eq 1 ]; then
     # Crear GPT
     sgdisk -o "$DISK"
-    # Partición EFI: 512 MiB
-    sgdisk -n 1:2048:+512M -t 1:ef00 "$DISK"
+    # Partición EFI
+    sgdisk -n 1:2048:+${ESP_MIB}M -t 1:ef00 "$DISK"
     # Partición root: resto del disco
     sgdisk -n 2:0:0 -t 2:8300 "$DISK"
 else
     # Crear MBR
     parted -s "$DISK" mklabel msdos
-    # Partición ESP: 512 MiB (Limine solo lee FAT32, incluso en BIOS)
-    parted -s "$DISK" mkpart primary fat32 1MiB 513MiB
+    # Partición ESP (Limine solo lee FAT32, incluso en BIOS)
+    parted -s "$DISK" mkpart primary fat32 1MiB "$((1 + ESP_MIB))MiB"
     parted -s "$DISK" set 1 esp on
     # Partición root: resto del disco
-    parted -s "$DISK" mkpart primary 513MiB 100%
+    parted -s "$DISK" mkpart primary "$((1 + ESP_MIB))MiB" 100%
 fi
 
 # Avisar al kernel de la nueva tabla y esperar a que udev cree los nodos,
@@ -58,4 +77,3 @@ partprobe "$DISK" || true
 udevadm settle || true
 
 echo "Particionado automático completado en $DISK"
-

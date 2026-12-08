@@ -435,8 +435,22 @@ class DisksPage(QWidget):
           Swap → particion con fstype swap
           Root → particion mas grande (no EFI, no swap)
           Home → segunda particion mas grande (si hay >=2)
-        """
 
+        Las particiones del medio live (el USB desde el que se ejecuta la
+        sesión) se saltan: hoy ganan por ser, p.ej., la vfat mas pequeña
+        (la ESP del USB) o la mas grande (la de datos). Sigue listándose
+        en los combos: solo cambia la preselección, la elección manual no.
+        """
+        # Excluir del auto-select las particiones del disco(s) live.
+        # Nada mas toca este metodo: los combos, la tabla y la selección
+        # manual se comportan igual que antes.
+        live_disks = SystemDetector.live_media_disks()
+        if live_disks:
+            partitions = [
+                p for p in partitions
+                if (p.get("disk") or SystemDetector.disk_of_partition(p["name"]))
+                not in live_disks
+            ]
         efi_parts = [p for p in partitions if "vfat" in p["fstype"] or "fat" in p["fstype"]]
         swap_parts = [p for p in partitions if "swap" in p["fstype"]]
         efi_names = {p["name"] for p in efi_parts}

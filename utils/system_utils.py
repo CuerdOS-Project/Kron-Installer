@@ -99,6 +99,78 @@ class SystemDetector:
         return m.group(1) if m else dev
 
     @staticmethod
+    def live_media_disks(mounts=None):
+        """Discos que sostienen la sesión live actual (p.ej. el USB de arranque).
+
+        Sigue la cadena: / (overlay/aufs/squashfs) → squashfs montado en un
+        loop → archivo de respaldo, que vive en la partición del medio live
+        (montada p.ej. en /run/initramfs/live, como hace dracut/dmsquash,
+        que es lo que usan el live de Void y de CuerdOS). Como señal
+        secundaria se aceptan particiones montadas en las rutas clásicas de
+        medio live (/run/initramfs, /lib/live, /run/live, /cdrom, /live).
+
+        Devuelve un set de discos ("/dev/sdb"). En un sistema instalado (o
+        si no se puede determinar) devuelve un set vacío: entonces nadie
+        debe excluir nada y la autodetección se comporta como hasta ahora.
+
+        `mounts` permite inyectar una tabla de montajes (listas al estilo
+        de /proc/mounts) para pruebas; por defecto se lee /proc/mounts.
+        """
+        if mounts is None:
+            try:
+                with open("/proc/mounts") as f:
+                    mounts = [ln.split() for ln in f if ln.split()]
+            except OSError:
+                return set()
+        mounts = [m for m in mounts if len(m) >= 4]
+
+        root = next((m for m in mounts if m[1] == "/"), None)
+        if not root:
+            return set()
+        # Solo excluimos en sesión live: en un sistema instalado el disco
+        # desde el que se ejecuta el instalador puede ser el destino, y no
+        # hay razón para apartarlo de la autodetección.
+        if root[2] not in ("overlay", "aufs", "unionfs", "union", "squashfs"):
+            return set()
+
+        live_devs = set()
+        # a) Cadena del squashfs: cada squashfs montado vía loop apunta,
+        #    mediante su archivo de respaldo (losetup), a la partición del
+        #    medio montada en algún punto del árbol (fuente /dev/..., no loop).
+        for m in mounts:
+            src, fstype = m[0], m[2]
+            if fstype != "squashfs" or not src.startswith("/dev/loop"):
+                continue
+            try:
+                back = subprocess.run(
+                    ["losetup", "-n", "-o", "BACK-FILE", src],
+                    capture_output=True, text=True, check=True,
+                ).stdout.strip()
+            except Exception:
+                continue
+            if not back:
+                continue
+            candidates = [
+                (m2[1], m2[0]) for m2 in mounts
+                if m2[0].startswith("/dev/")
+                and not m2[0].startswith("/dev/loop")
+                and m2[1] and back.startswith(m2[1] + "/")
+            ]
+            if candidates:
+                live_devs.add(max(candidates, key=lambda c: len(c[0]))[1])
+        # b) Señal secundaria: particiones montadas en las rutas clásicas de
+        #    medio live. Cubre variantes "toram" (loop respaldado en tmpfs,
+        #    donde la cadena a) no encuentra la partición del USB).
+        live_roots = ("/run/initramfs", "/lib/live", "/run/live", "/cdrom", "/live")
+        for m in mounts:
+            mp, src = m[1], m[0]
+            if src.startswith("/dev/") and not src.startswith("/dev/loop"):
+                if any(mp == r or mp.startswith(r + "/") for r in live_roots):
+                    live_devs.add(src)
+
+        return {SystemDetector.disk_of_partition(d) for d in live_devs}
+
+    @staticmethod
     def get_partitions_detailed():
         """
         Retorna una lista de dicts con info detallada de cada particion:
@@ -127,6 +199,9 @@ class SystemDetector:
                         "size_bytes": SystemDetector._parse_size_to_bytes(size_str),
                         "fstype": (part.get("fstype") or "").lower(),
                         "mountpoint": mountpoint,
+                        # Disco padre: la autodetección lo usa para excluir
+                        # el medio live sin llamar a lsblk por partición.
+                        "disk": disk["name"],
                     })
         return partitions
 

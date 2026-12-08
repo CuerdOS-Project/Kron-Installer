@@ -875,10 +875,12 @@ set_bootloader() {
 
     # Parámetros de kernel persistentes: los lee limine-update en cada
     # regeneración (también en futuras actualizaciones de kernel).
+    # Con LUKS se pasa nosplash: plashen no arranca si está presente, y así
+    # no tapa el prompt de la contraseña.
     install -d "$TARGETDIR/etc/default"
     if [ "$USE_LUKS" = "1" ]; then
-        printf 'EXTRA_CMDLINE="rd.luks.uuid=%s"\n' "$ROOT_LUKS_UUID" \
-            > "$TARGETDIR/etc/default/limine"
+        printf 'EXTRA_CMDLINE="rd.luks.uuid=%s nosplash"\n' \
+            "$ROOT_LUKS_UUID" > "$TARGETDIR/etc/default/limine"
     else
         printf 'EXTRA_CMDLINE=""\n' > "$TARGETDIR/etc/default/limine"
     fi

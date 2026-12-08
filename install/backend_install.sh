@@ -772,35 +772,6 @@ get_root_info() {
     [ -n "$ROOT_UUID" ] || die "Could not determine UUID of root partition $ROOT_DEV"
 }
 
-# Copia el fichero $1 al directorio $2 del ESP si ha cambiado
-sync_file_to_esp() {
-    local src="$1" dst_dir="$2" name
-    name="$(basename "$src")"
-    # Ahorra tiempo en el hook de kernel
-    if ! cmp -s "$src" "$dst_dir/$name"; then
-        echo "Syncing $name to ESP..."
-        install -m 644 "$src" "$dst_dir/" \
-            || die "Error copying $name to the ESP (is it full?)"
-    fi
-}
-
-# Copiar kernels e initramfs desde /boot del sistema destino al ESP.
-# Limine (>=9) solo puede leer FAT32 e ISO9660, por lo que el kernel y el
-# initramfs deben vivir en el ESP, no en /boot ext4/btrfs.
-sync_kernels_to_esp() {
-    local esp="$1" k initr
-
-    install -d "$esp/EFI/cuerdos"
-    for k in "$TARGETDIR"/boot/vmlinuz-*; do
-        [ -f "$k" ] || continue
-        sync_file_to_esp "$k" "$esp/EFI/cuerdos"
-        initr="${k/vmlinuz-/initramfs-}.img"
-        if [ -f "$initr" ]; then
-            sync_file_to_esp "$initr" "$esp/EFI/cuerdos"
-        fi
-    done
-}
-
 # Devuelve el nodo de dispositivo de la partición N del disco $1
 # (/dev/sda + 2 -> /dev/sda2; /dev/nvme0n1 + 2 -> /dev/nvme0n1p2).
 part_node() {
@@ -856,10 +827,13 @@ bios_boot_failed() {
     fi
 }
 
-# Instalar Limine (stage 1/2 en BIOS, binario EFI en el ESP) y escribir limine.conf
+# Instalar Limine: binarios EFI/BIOS desde el instalador; kernels, initramfs
+# y limine.conf los gestiona el hook de kernel del sistema (40-limine-sync),
+# el mismo que se ejecuta después en cada actualización de kernel.
 set_bootloader() {
-    local dev="$(get_option BOOTLOADER)" kernel initramfs ESP_MNT pattern efi_binary
-    local cmdline_opts="rw" stage2_part=""
+    local dev="$(get_option BOOTLOADER)" kernel kver ESP_MNT pattern efi_binary
+    local stage2_part=""
+    local hook="/etc/kernel.d/post-install/40-limine-sync"
 
     if [ "$dev" = "none" ] || [ -z "$dev" ]; then return; fi
 
@@ -875,25 +849,14 @@ set_bootloader() {
     if [ -z "$kernel" ]; then
         die "Could not find CuerdOS kernel"
     fi
+    kver="$(basename "$kernel")"
+    kver="${kver#vmlinuz-}"
 
-    kernel="${kernel#$TARGETDIR}"
-
-    initramfs="${kernel/vmlinuz-/initramfs-}.img"
-
-    if [ ! -f "$TARGETDIR$initramfs" ]; then
-        die "Could not find initramfs for $(basename "$kernel")"
+    if [ ! -f "$TARGETDIR/boot/initramfs-${kver}.img" ]; then
+        die "Could not find initramfs for vmlinuz-${kver}"
     fi
-
-    # rootflags solo aplica a btrfs (subvolumen @ creado por create_filesystems)
-    if [ "$ROOT_FSTYPE" = "btrfs" ]; then
-        cmdline_opts="rw rootflags=subvol=@"
-    fi
-
-    # Agregar soporte a AppArmor
-    cmdline_opts="$cmdline_opts apparmor=1 security=apparmor"
 
     # Regenerar el initramfs SIEMPRE en el chroot.
-    local kver="${kernel#/boot/vmlinuz-}"
     local -a dracut_args=(--force --quiet)
     if [ "$USE_LUKS" = "1" ]; then
         dracut_args+=(--add crypt)
@@ -903,11 +866,6 @@ set_bootloader() {
         "/boot/initramfs-${kver}.img" "${kver}" \
         || die "Error regenerating initramfs"
 
-    # El initramfs necesita saber qué contenedor abrir (UUID crudo del LUKS)
-    if [ "$USE_LUKS" = "1" ]; then
-        cmdline_opts="$cmdline_opts rd.luks.uuid=$ROOT_LUKS_UUID"
-    fi
-
     # Limine solo lee FAT32/ISO9660: el ESP es obligatorio como partición
     # de arranque (kernels, initramfs y limine.conf viven ahí).
     ESP_MNT="$(find_esp)"
@@ -915,8 +873,16 @@ set_bootloader() {
         die "Limine requiere una partición EFI (FAT32) montada en /boot/efi"
     fi
 
-    # --- Ficheros de arranque en el ESP ---
-    sync_kernels_to_esp "$ESP_MNT"
+    # Parámetros de kernel persistentes: los lee limine-update en cada
+    # regeneración (también en futuras actualizaciones de kernel).
+    install -d "$TARGETDIR/etc/default"
+    if [ "$USE_LUKS" = "1" ]; then
+        printf 'EXTRA_CMDLINE="rd.luks.uuid=%s"\n' "$ROOT_LUKS_UUID" \
+            > "$TARGETDIR/etc/default/limine"
+    else
+        printf 'EXTRA_CMDLINE=""\n' > "$TARGETDIR/etc/default/limine"
+    fi
+    chmod 644 "$TARGETDIR/etc/default/limine"
 
     # Binario EFI (ruta de arranque por defecto en UEFI). Un firmware de 32 bits
     # solo busca BOOTIA32.EFI; en cualquier otro caso se usa BOOTX64.EFI.
@@ -933,17 +899,13 @@ set_bootloader() {
     install -m 644 "$TARGETDIR/usr/share/limine/limine-bios.sys" \
         "$ESP_MNT/limine-bios.sys" || die "Error copying limine-bios.sys to ESP"
 
-    # --- limine.conf (en el ESP: boot() apunta a la partición que lo contiene) ---
-    cat > "$ESP_MNT/limine.conf" <<EOF
-timeout: 5
-interface_branding: CuerdOS
-
-/CuerdOS
-    protocol: linux
-    kernel_path: boot():/EFI/cuerdos/$(basename "$kernel")
-    module_path: boot():/EFI/cuerdos/$(basename "$initramfs")
-    cmdline: root=UUID=$ROOT_UUID $cmdline_opts
-EOF
+    # Kernels, initramfs, splash y limine.conf: el mismo hook que usa el sistema
+    # instalado. ROOT_UUID se pasa explícitamente porque dentro del chroot
+    # findmnt no resuelve de forma fiable el UUID (sobre todo con LUKS).
+    [ -x "$TARGETDIR$hook" ] || die "Kernel hook not found or not executable: $hook"
+    chroot "$TARGETDIR" env ROOT_UUID="$ROOT_UUID" "$hook" \
+        || die "Error running Limine kernel hook ($hook)"
+    [ -s "$ESP_MNT/limine.conf" ] || die "Limine kernel hook did not generate limine.conf"
 
     # --- Stage 1/2 para arranque BIOS (híbrido: también bajo UEFI) ---
     if [ "$(blkid -s PTTYPE -o value "$dev" 2>/dev/null)" = "gpt" ]; then

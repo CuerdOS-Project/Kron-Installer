@@ -285,6 +285,18 @@ copy_rootfs() {
     # Eliminar usuario live del target
     chroot "$TARGETDIR" userdel -r cuerdos >/dev/null 2>&1
 
+    # Auto-login y restos heredados del live: el custom.conf de GDM escrito
+    # por fixlogin.sh/hook de dracut apuntaba a 'cuerdos', que se acaba de
+    # borrar. El auto-login definitivo, si se pidió, lo escribe set_autologin().
+    disable_gdm_autologin
+    rm -f "$TARGETDIR/etc/default/live.conf" \
+        "$TARGETDIR/etc/sudoers.d/99-void-live"
+    # Revertir auto-login de consola del live (agetty --noclear -a <usuario live>)
+    if [ -f "$TARGETDIR/etc/sv/agetty-tty1/conf" ]; then
+        sed -i -E 's/GETTY_ARGS="(--noclear) -a [^"]*"/GETTY_ARGS="\1"/' \
+            "$TARGETDIR/etc/sv/agetty-tty1/conf"
+    fi
+
     # Aseguramos que el sistema instalado no tenga 'pam_rootok' activado
     for file in "$TARGETDIR/etc/pam.d/su" "$TARGETDIR/etc/pam.d/login"; do
         if [ -f "$file" ]; then
@@ -567,13 +579,35 @@ EOF
     fi
 }
 
+# Desactiva el inicio de sesión automático de GDM heredado de la imagen live.
+# En el live, fixlogin.sh (build del ISO) y el hook de dracut
+# display-manager-autologin.sh escriben AutomaticLoginEnable=true y
+# AutomaticLogin=<usuario live> en /etc/gdm/custom.conf. Tras copiar el rootfs
+# y borrar el usuario live, ese fichero apuntaría a un usuario inexistente.
+disable_gdm_autologin() {
+    local conf
+    for conf in "$TARGETDIR/etc/gdm/custom.conf" "$TARGETDIR/etc/gdm3/custom.conf"; do
+        [ -f "$conf" ] || continue
+        sed -i -e '/^AutomaticLoginEnable=/d' -e '/^AutomaticLogin=/d' "$conf"
+        # Sin ninguna clave restante el fichero no aporta nada: eliminarlo
+        grep -qsE '^[[:space:]]*[A-Za-z][A-Za-z0-9]*=' "$conf" || rm -f "$conf"
+    done
+}
+
 # Configura el inicio de sesión automático en el display manager soportado.
 set_autologin() {
     local enabled="$(get_option AUTOLOGIN)"
     local manager="$(get_option DISPLAYMANAGER)"
     local userlogin="$(get_option USERLOGIN)"
 
-    [ "$enabled" = "1" ] || return 0
+    # Estado por defecto: sin auto-login. Borra el auto-login heredado del
+    # live para que GDM no intente entrar con el usuario ya eliminado.
+    disable_gdm_autologin
+
+    # Solo se activa si lo hubo pedido Y existe el usuario creado.
+    if [ "$enabled" != "1" ] || [ -z "$userlogin" ]; then
+        return 0
+    fi
 
     case "$manager" in
         sddm)

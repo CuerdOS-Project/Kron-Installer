@@ -1,7 +1,7 @@
 # Kron Intaller
 
 <p align="center">
-  <img src="img/pst.png" alt="Capture" width="450"/>
+  <img src="img/image.png" alt="Capture" width="450"/>
 </p>
 
 Graphical installer for **CuerdOS GNU/Linux**, inspired by the official Void Linux installer, but rewritten in **Python + PySide6 (Qt6)**.  

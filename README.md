@@ -1,4 +1,4 @@
-# Kron Intaller
+# Kron Installer
 
 <p align="center">
   <img src="img/image.png" alt="Capture" width="450"/>

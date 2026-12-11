@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (
     QWidget, QLabel, QVBoxLayout, QHBoxLayout, QPlainTextEdit,
     QProgressBar, QPushButton, QFrame, QSizePolicy,
-    QStackedWidget, QTextEdit
+    QStackedWidget, QTextEdit, QGraphicsOpacityEffect
 )
 from PySide6.QtCore import Qt, Signal, QTimer, QVariantAnimation, QEasingCurve
 from PySide6.QtGui import QPixmap
@@ -10,7 +10,6 @@ import re
 import time
 from html import escape
 from install.install_thread import InstallWorker
-from ui.title_widget import make_page_title
 
 _ASSETS_DIR = os.path.dirname(os.path.abspath(__file__))
 _SLIDES_DIR = os.path.join(_ASSETS_DIR, "assets", "slides")
@@ -50,7 +49,6 @@ class _SlideWidget(QFrame):
                     lbl_image.setScaledContents(False)
                     lbl_image.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
                     self._lbl_image = lbl_image
-                    content.addWidget(lbl_image, 0, Qt.AlignCenter)
 
         has_image = self._orig_pixmap is not None
 
@@ -77,6 +75,8 @@ class _SlideWidget(QFrame):
         text_wrap.setLayout(text_col)
         text_wrap.setMaximumWidth(420)
         content.addWidget(text_wrap, 0, Qt.AlignVCenter)
+        if self._lbl_image is not None:
+            content.addWidget(self._lbl_image, 0, Qt.AlignCenter)
 
         outer.addLayout(content)
         outer.addStretch(1)
@@ -113,21 +113,78 @@ class _SlideWidget(QFrame):
         self._lbl_body.setText(body)
 
 
+class _SlideStack(QStackedWidget):
+    DURATION = 360
+    SHIFT = 28
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._ghost = QLabel(self)
+        self._ghost.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self._ghost_fx = QGraphicsOpacityEffect(self._ghost)
+        self._ghost.setGraphicsEffect(self._ghost_fx)
+        self._ghost.hide()
+        self._incoming = None
+        self._incoming_fx = None
+        self._direction = 1
+
+        self._anim = QVariantAnimation(self)
+        self._anim.setStartValue(0.0)
+        self._anim.setEndValue(1.0)
+        self._anim.setDuration(self.DURATION)
+        self._anim.setEasingCurve(QEasingCurve.OutCubic)
+        self._anim.valueChanged.connect(self._step)
+        self._anim.finished.connect(self._finish)
+
+    def slide_to(self, index, direction=1):
+        if index == self.currentIndex():
+            return
+        self._anim.stop()
+        self._finish()
+        if not self.isVisible():
+            self.setCurrentIndex(index)
+            return
+        self._direction = direction
+        self._ghost.setPixmap(self.grab())
+        self._ghost.setGeometry(self.rect())
+        self.setCurrentIndex(index)
+        self._incoming = self.currentWidget()
+        self._incoming_fx = QGraphicsOpacityEffect(self._incoming)
+        self._incoming_fx.setOpacity(0.0)
+        self._incoming.setGraphicsEffect(self._incoming_fx)
+        self._ghost_fx.setOpacity(1.0)
+        self._ghost.show()
+        self._ghost.raise_()
+        self._anim.start()
+
+    def _step(self, t):
+        t = float(t)
+        self._ghost_fx.setOpacity(1.0 - min(t / 0.6, 1.0))
+        self._ghost.move(int(-self._direction * self.SHIFT * t), 0)
+        if self._incoming_fx is not None:
+            self._incoming_fx.setOpacity(min(max((t - 0.35) / 0.65, 0.0), 1.0))
+
+    def _finish(self):
+        self._ghost.hide()
+        if self._incoming is not None:
+            self._incoming.setGraphicsEffect(None)
+        self._incoming = None
+        self._incoming_fx = None
+
+
 class InstallationPage(QWidget):
     finished_success = Signal()
     finished_error = Signal(str)
-    log_state_changed = Signal(bool)
 
     # Imagenes de cada slide, en el mismo orden que _slide_texts().
     SLIDE_IMAGES = [
-        "yelena-soft-image.webp",
-        "suri-image.webp",
-        "yur-vera-image.webp",
-        "sun-hee-image.webp",
-        "alex-image.webp",
-        "monika-image.webp",
-        "becky-image.webp",
-        "general.webp",
+        "software.webp",
+        "production.webp",
+        "games.webp",
+        "office.webp",
+        "science.webp",
+        "development.webp",
+        "multimedia.webp",
     ]
 
     def _slide_texts(self):
@@ -186,14 +243,6 @@ class InstallationPage(QWidget):
                     "multimedia para tus películas, series, música y fotos."
                 ),
             ),
-            (
-                self.tr("CuerdOS para TODOS"),
-                self.tr(
-                    "Un sistema 100% libre y de código abierto, fácil para "
-                    "principiantes y para quienes recién llegan al mundo de "
-                    "GNU/Linux."
-                ),
-            ),
         ]
 
     def __init__(self, demo=False):
@@ -207,6 +256,7 @@ class InstallationPage(QWidget):
         self._demo_success_pending = False
         self._installing = False
         self._showing_log = False
+        self._paused = False
         self._indeterminate = False
         self._phase_idx = None
         self._phase_total = None
@@ -216,128 +266,108 @@ class InstallationPage(QWidget):
 
     #  UI
     def setup_ui(self):
+        # Distribución estilo Ubiquity: el carrusel ocupa la ventana y abajo
+        # queda una sola barra con controles, estado, progreso y registro.
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(32, 24, 32, 12)
+        main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # Titulo de pagina
         self.titl = QLabel()
-        self.titl.setObjectName("title")
-        main_layout.addWidget(make_page_title(self.titl, "system-software-install"))
-        main_layout.addSpacing(12)
+        self.titl.setObjectName("installHeader")
+        self.titl.setAlignment(Qt.AlignCenter)
+        self.titl.setFixedHeight(40)
+        main_layout.addWidget(self.titl)
 
-        # ---- Zona superior: estado + progreso ----
-        top_card = QFrame()
-        top_card.setObjectName("formCard")
-        top_layout = QVBoxLayout(top_card)
-        top_layout.setContentsMargins(24, 16, 24, 16)
-        top_layout.setSpacing(12)
-
-        self.texto_label = QLabel()
-        self.texto_label.setObjectName("statusLabel")
-        self.texto_label.setAlignment(Qt.AlignCenter)
-        self.texto_label.setWordWrap(True)
-        top_layout.addWidget(self.texto_label)
-
-        self.progress = QProgressBar()
-        self.progress.setRange(0, 100)
-        self.progress.setValue(0)
-        self.progress.setTextVisible(True)
-        self.progress.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        top_layout.addWidget(self.progress)
-
-        # Suavizado visual: la barra interpola hacia el último valor
-        # recibido del worker. Solo pinta, nunca inventa datos.
-        self._anim = QVariantAnimation(self)
-        self._anim.setDuration(300)
-        self._anim.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._anim.valueChanged.connect(self.progress.setValue)
-
-        main_layout.addWidget(top_card)
-        main_layout.addSpacing(10)
-
-        # ---- Zona central: contenedor compartido (slides / terminal) ----
-        container_card = QFrame()
-        container_card.setObjectName("formCard")
-        container_layout = QVBoxLayout(container_card)
-        container_layout.setContentsMargins(0, 0, 0, 0)
-        container_layout.setSpacing(0)
-
-        # Stack con dos paginas: 0 = slides, 1 = terminal
         self._content_stack = QStackedWidget()
-
-        # --- Pagina 0: Carrusel de slides ---
-        slides_page = QWidget()
-        slides_page.setObjectName("slidesPage")
-        sp_layout = QVBoxLayout(slides_page)
-        sp_layout.setContentsMargins(0, 0, 0, 0)
-        sp_layout.setSpacing(0)
-
-        self.slide_stack = QStackedWidget()
+        self.slide_stack = _SlideStack()
         self._slide_widgets = []
         for (title, body), image in zip(self._slide_texts(), self.SLIDE_IMAGES):
             widget = _SlideWidget(title, body, image=image)
             self._slide_widgets.append(widget)
             self.slide_stack.addWidget(widget)
-        sp_layout.addWidget(self.slide_stack, 1)
+        self._content_stack.addWidget(self.slide_stack)
 
-        # Barra de navegacion de slides
-        nav_bar = QWidget()
-        nav_bar.setObjectName("slideNavBar")
-        nav_bar.setFixedHeight(40)
-        nav_layout = QHBoxLayout(nav_bar)
-        nav_layout.setContentsMargins(16, 0, 16, 0)
-
-        self.btn_slide_prev = QPushButton("<")
-        self.btn_slide_prev.setObjectName("slideNavButton")
-        self.btn_slide_prev.setFixedSize(28, 28)
-        self.btn_slide_prev.clicked.connect(self._prev_slide)
-        nav_layout.addWidget(self.btn_slide_prev)
-
-        nav_layout.addStretch()
-
-        self.dots_layout = QHBoxLayout()
-        self.dots_layout.setSpacing(8)
-        self.dots_layout.setAlignment(Qt.AlignCenter)
-        self.dot_labels = []
-        for i in range(self._slide_count):
-            dot = QLabel("\u25CF")  # ●
-            dot.setObjectName("slideDot")
-            dot.setFixedSize(12, 12)
-            dot.setAlignment(Qt.AlignCenter)
-            self.dot_labels.append(dot)
-            self.dots_layout.addWidget(dot)
-        nav_layout.addLayout(self.dots_layout)
-
-        nav_layout.addStretch()
-
-        self.btn_slide_next = QPushButton(">")
-        self.btn_slide_next.setObjectName("slideNavButton")
-        self.btn_slide_next.setFixedSize(28, 28)
-        self.btn_slide_next.clicked.connect(self._next_slide)
-        nav_layout.addWidget(self.btn_slide_next)
-
-        sp_layout.addWidget(nav_bar)
-        self._content_stack.addWidget(slides_page)
-
-        # --- Pagina 1: Terminal ---
         self.terminal = QTextEdit()
         self.terminal.setReadOnly(True)
         self.terminal.setObjectName("installTerminal")
         self.terminal.setLineWrapMode(QTextEdit.WidgetWidth)
         self.terminal.document().setMaximumBlockCount(5000)
         self._content_stack.addWidget(self.terminal)
+        main_layout.addWidget(self._content_stack, 1)
 
-        container_layout.addWidget(self._content_stack)
-        main_layout.addWidget(container_card, 1)
+        bar = QHBoxLayout()
+        bar.setContentsMargins(24, 12, 24, 20)
+        bar.setSpacing(6)
+
+        def button(text, slot):
+            b = QPushButton(text)
+            b.setObjectName("slideNavButton")
+            b.setFixedSize(34, 34)
+            b.clicked.connect(slot)
+            bar.addWidget(b, 0, Qt.AlignBottom)
+            return b
+
+        self.btn_slide_prev = button("\u2039", self._prev_slide)
+        self.btn_pause = button("\u275A\u275A", self._toggle_pause)
+        self.btn_slide_next = button("\u203A", self._next_slide)
+        bar.addSpacing(14)
+
+        status = QVBoxLayout()
+        status.setSpacing(8)
+        line = QHBoxLayout()
+        self.texto_label = QLabel()
+        self.texto_label.setObjectName("statusLabel")
+        self.texto_label.setWordWrap(True)
+        line.addWidget(self.texto_label, 1)
+        self.percent_label = QLabel("0%")
+        self.percent_label.setObjectName("installPercent")
+        line.addWidget(self.percent_label)
+        status.addLayout(line)
+
+        self.progress = QProgressBar()
+        self.progress.setObjectName("installProgress")
+        self.progress.setRange(0, 100)
+        self.progress.setValue(0)
+        self.progress.setTextVisible(False)
+        self.progress.setFixedHeight(4)
+        self.progress.valueChanged.connect(
+            lambda v: self.percent_label.setText(f"{max(v, 0)}%"))
+        status.addWidget(self.progress)
+        bar.addLayout(status, 1)
+        bar.addSpacing(14)
+
+        self.btn_log = button(">_", self.toggle_log)
+        main_layout.addLayout(bar)
+
+        # La barra interpola hacia el último valor recibido del worker.
+        self._anim = QVariantAnimation(self)
+        self._anim.setDuration(300)
+        self._anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._anim.valueChanged.connect(self.progress.setValue)
 
         # Timer para auto-rotar slides
         self._slide_timer = QTimer(self)
-        self._slide_timer.setInterval(10000)
+        self._slide_timer.setInterval(4500)
         self._slide_timer.timeout.connect(self._next_slide)
 
-        # Estado inicial de dots
-        self._update_dots()
+    def _toggle_pause(self):
+        self._paused = not self._paused
+        if self._paused:
+            self._slide_timer.stop()
+        elif self._installing:
+            self._slide_timer.start()
+        self._sync_buttons()
+
+    def _sync_buttons(self):
+        self.btn_pause.setText("\u25B6" if self._paused else "\u275A\u275A")
+        self.btn_pause.setToolTip(
+            self.tr("Reanudar") if self._paused else self.tr("Pausar"))
+        self.btn_slide_prev.setToolTip(self.tr("Anterior"))
+        self.btn_slide_next.setToolTip(self.tr("Siguiente"))
+        self.btn_log.setToolTip(
+            self.tr("Ocultar log") if self._showing_log else self.tr("Mostrar log"))
+        for b in (self.btn_slide_prev, self.btn_pause, self.btn_slide_next):
+            b.setEnabled(not self._showing_log)
 
     #  Slides
     def _next_slide(self):
@@ -353,35 +383,22 @@ class InstallationPage(QWidget):
         else:
             self._current_slide = (self._current_slide + 1) % self._slide_count
 
-        self.slide_stack.setCurrentIndex(self._current_slide)
-        self._update_dots()
-        if self._installing:
+        self.slide_stack.slide_to(self._current_slide, 1)
+        if self._installing and not self._paused:
             self._slide_timer.start()
 
     def _prev_slide(self):
         self._current_slide = (self._current_slide - 1) % self._slide_count
-        self.slide_stack.setCurrentIndex(self._current_slide)
-        self._update_dots()
-        if self._installing:
+        self.slide_stack.slide_to(self._current_slide, -1)
+        if self._installing and not self._paused:
             self._slide_timer.start()
-
-    def _update_dots(self):
-        for i, dot in enumerate(self.dot_labels):
-            if i == self._current_slide:
-                dot.setStyleSheet(
-                    "color: #6fa67a; font-size: 14px; background: transparent;"
-                )
-            else:
-                dot.setStyleSheet(
-                    "color: #3a4a42; font-size: 10px; background: transparent;"
-                )
 
     #  Toggle log (slides <-> terminal en el mismo espacio)
     def toggle_log(self):
         if self._showing_log:
             # Volver a slides
             self._content_stack.setCurrentIndex(0)
-            if self._installing:
+            if self._installing and not self._paused:
                 self._slide_timer.start()
             self._showing_log = False
         else:
@@ -389,7 +406,7 @@ class InstallationPage(QWidget):
             self._content_stack.setCurrentIndex(1)
             self._slide_timer.stop()
             self._showing_log = True
-        self.log_state_changed.emit(self._showing_log)
+        self._sync_buttons()
 
     #  Salida de instalacion (terminal)
     _LOG_COLORS = {
@@ -464,10 +481,10 @@ class InstallationPage(QWidget):
         if indeterminate:
             self._anim.stop()
             self.progress.setRange(0, 0)
-            self.progress.setTextVisible(False)
+            self.percent_label.hide()
         else:
             self.progress.setRange(0, 100)
-            self.progress.setTextVisible(True)
+            self.percent_label.show()
 
     def _on_progress_value(self, value):
         if self._indeterminate:
@@ -496,8 +513,7 @@ class InstallationPage(QWidget):
         self._log_line(self.tr("Registro de instalación iniciado"), "head")
         self._current_slide = 0
         self.slide_stack.setCurrentIndex(0)
-        self._update_dots()
-        if not self._showing_log:
+        if not self._showing_log and not self._paused:
             self._slide_timer.start()
         if self.demo:
             self.texto_label.setText(self.tr("Iniciando simulación (modo demo)..."))
@@ -535,6 +551,7 @@ class InstallationPage(QWidget):
 
     def translate_ui(self):
         self.titl.setText(self.tr("Instalación"))
+        self._sync_buttons()
 
         self.UI_STATUS_TEXTS = {
             "INIT": self.tr("Iniciando motor de instalación..."),
@@ -586,6 +603,8 @@ class InstallationPage(QWidget):
         # último slide. La instalación real mantiene su comportamiento normal.
         if self.demo:
             self._demo_success_pending = True
+            self._paused = False
+            self._sync_buttons()
             self._slide_timer.start()
             return
         self._complete_success()

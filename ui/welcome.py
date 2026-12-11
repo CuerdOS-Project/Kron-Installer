@@ -1,11 +1,18 @@
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHBoxLayout, QComboBox, QSizePolicy
-from PySide6.QtGui import QPixmap
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QIcon
+from PySide6.QtCore import QSize
+from PySide6.QtCore import (
+    Qt, Signal, QPropertyAnimation, QParallelAnimationGroup, QEasingCurve,
+)
+from PySide6.QtWidgets import QGraphicsOpacityEffect, QPushButton
 import os
+
+from ui import icons, ux
 
 
 class WelcomePage(QWidget):
     languageChanged = Signal(str)
+    aboutRequested = Signal()
 
     def __init__(self, sys_data, images_dir=None):
         super().__init__()
@@ -14,13 +21,17 @@ class WelcomePage(QWidget):
         self.translate_ui()
 
     def _scale_logo(self):
-        if self._logo_pixmap.isNull():
+        # El logo es un SVG: se rasteriza al tamaño final y a la densidad
+        # de pantalla para que quede nitido.
+        if not self._logo_path or not os.path.isfile(self._logo_path):
             return
-        w = max(1, int(self.width() * 0.5))
-        h = max(1, int(self.height() * 0.45))
-        self._logo.setPixmap(
-            self._logo_pixmap.scaled(w, h, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        )
+        dpr = self.devicePixelRatioF()
+        w = max(1, int(ux.logo_width(self.width(), self.height())))
+        h = max(1, int(w / ux.LOGO_ASPECT))
+        pm = QIcon(self._logo_path).pixmap(QSize(int(w * dpr), int(h * dpr)))
+        pm.setDevicePixelRatio(dpr)
+        if not pm.isNull():
+            self._logo.setPixmap(pm)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -33,15 +44,25 @@ class WelcomePage(QWidget):
 
         # --- Selector idioma (esquina superior derecha) ---
         top_bar = QHBoxLayout()
+
+        # Boton "Acerca de": esquina superior izquierda de la bienvenida,
+        # la unica pagina donde tiene sentido (identidad / version).
+        self.btn_about = QPushButton()
+        self.btn_about.setObjectName("aboutIconButton")
+        self.btn_about.setFixedSize(36, 36)
+        self.btn_about.setCursor(Qt.PointingHandCursor)
+        self.btn_about.setIconSize(QSize(24, 24))
+        self.btn_about.setIcon(icons.icon("help-about", icons.TITLE_COLOR, 24))
+        self.btn_about.clicked.connect(self.aboutRequested.emit)
+        top_bar.addWidget(self.btn_about)
         top_bar.addStretch()
 
         language_icon = QLabel()
-        i18n_path = os.path.join(self._images_dir, "i18n.png") if self._images_dir else "images/i18n.png"
-        icon = QPixmap(i18n_path)
-        if not icon.isNull():
-            language_icon.setPixmap(
-                icon.scaled(20, 20, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        language_icon.setPixmap(
+            icons.pixmap(
+                "preferences-desktop-locale", 20, dpr=self.devicePixelRatioF()
             )
+        )
 
         self.lang_combo = QComboBox()
         self.lang_combo.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
@@ -77,28 +98,19 @@ class WelcomePage(QWidget):
         logo = QLabel()
         self._logo = logo
         logo.setAlignment(Qt.AlignCenter)
-        identity_path = os.path.join(self._images_dir, "ps1.webp") if self._images_dir else "images/ps1.webp"
-        self._logo_pixmap = QPixmap(identity_path)
+        self._logo_path = os.path.join(self._images_dir, "logo.svg") if self._images_dir else "images/logo.svg"
         self._scale_logo()
         center.addWidget(logo, alignment=Qt.AlignCenter)
 
-        center.addSpacing(18)
+        center.addSpacing(20)
 
-        # Titulo
-        self.titl = QLabel()
-        self.titl.setObjectName("welcomeTitle")
-        self.titl.setAlignment(Qt.AlignCenter)
-        center.addWidget(self.titl, alignment=Qt.AlignCenter)
+        self.welcome_label = QLabel()
+        self.welcome_label.setObjectName("welcomeTitle")
+        self.welcome_label.setAlignment(Qt.AlignCenter)
+        self.welcome_label.setWordWrap(True)
+        center.addWidget(self.welcome_label)
 
-        center.addSpacing(2)
-
-        # Subtitulo
-        self.sbtitl = QLabel()
-        self.sbtitl.setObjectName("welcomeSubtitle")
-        self.sbtitl.setAlignment(Qt.AlignCenter)
-        center.addWidget(self.sbtitl, alignment=Qt.AlignCenter)
-
-        center.addSpacing(18)
+        center.addSpacing(20)
 
         # Tarjeta de estado de red
         self.has_net = sys_data["net"]
@@ -126,8 +138,10 @@ class WelcomePage(QWidget):
         main_layout.addLayout(center, 1)
 
     def translate_ui(self):
-        self.titl.setText(self.tr("¡Bienvenido a CuerdOS!"))
-        self.sbtitl.setText(self.tr("“Optimizado hasta el último píxel”"))
+        self.btn_about.setToolTip(self.tr("Acerca de"))
+        self.welcome_label.setText(
+            self.tr("Bienvenido al asistente de instalación de CuerdOS")
+        )
 
         if self.has_net:
             self.net_label.setText(
@@ -147,3 +161,33 @@ class WelcomePage(QWidget):
     def on_language_changed(self):
         lang = self.lang_combo.currentData()
         self.languageChanged.emit(lang)
+
+    def prepare_entrance(self):
+        self._entr_items = [self.welcome_label, self.net_card]
+        self._entr_fx = []
+        for item in self._entr_items:
+            fx = QGraphicsOpacityEffect(item)
+            fx.setOpacity(0.0)
+            item.setGraphicsEffect(fx)
+            self._entr_fx.append(fx)
+
+    def play_entrance(self):
+        if not getattr(self, "_entr_fx", None):
+            self.prepare_entrance()
+        group = QParallelAnimationGroup(self)
+        for fx in self._entr_fx:
+            fade = QPropertyAnimation(fx, b"opacity", group)
+            fade.setDuration(ux.ENTRANCE_MS)
+            fade.setStartValue(0.0)
+            fade.setEndValue(1.0)
+            fade.setEasingCurve(QEasingCurve.InOutCubic)
+            group.addAnimation(fade)
+
+        def done():
+            for item in self._entr_items:
+                item.setGraphicsEffect(None)
+            self._entr_fx = []
+
+        group.finished.connect(done)
+        self._entr_group = group
+        group.start()

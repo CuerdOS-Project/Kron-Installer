@@ -1,10 +1,46 @@
 from PySide6.QtWidgets import (
     QWidget, QLabel, QVBoxLayout, QFormLayout, QComboBox,
-    QFrame, QSizePolicy
+    QFrame, QSizePolicy, QToolButton
 )
 from PySide6.QtCore import Qt
+from ui import styles
 from utils.utils_locales import LanguageName, KeymapName
 from ui.title_widget import make_page_title
+from ui.worldmap import WorldMap, load_zone_tab
+from ui.keytest import KeyboardTestEdit
+
+
+# Idioma principal por país (ISO-3166 -> ISO-639), para cuando la ISO no trae
+# ningún locale propio de ese país (p. ej. HN -> es, aunque solo exista es_ES).
+_COUNTRY_LANG = {
+    **dict.fromkeys("ES MX AR CL CO PE VE EC BO PY UY CR PA GT HN SV NI DO CU PR GQ".split(), "es"),
+    **dict.fromkeys("US GB IE AU NZ CA ZA IN SG PH JM TT".split(), "en"),
+    **dict.fromkeys("DE AT LI LU CH".split(), "de"),
+    **dict.fromkeys("FR BE MC SN CI CM CD MG HT".split(), "fr"),
+    "PT": "pt", "BR": "pt", "AO": "pt", "MZ": "pt", "IT": "it", "SM": "it", "VA": "it",
+    "JP": "ja", "KR": "ko", "KP": "ko", "RU": "ru", "BY": "ru", "KZ": "ru", "PL": "pl",
+    "TR": "tr", "CY": "tr", "NL": "nl", "SE": "sv", "NO": "nb", "DK": "da", "FI": "fi",
+    "IS": "is", "CZ": "cs", "SK": "sk", "HU": "hu", "RO": "ro", "BG": "bg", "GR": "el",
+    "UA": "uk", "HR": "hr", "RS": "sr", "SI": "sl", "LT": "lt", "LV": "lv", "EE": "et",
+    "CN": "zh", "TW": "zh", "HK": "zh", "TH": "th", "VN": "vi", "ID": "id", "MY": "ms",
+    "IL": "he", "SA": "ar", "EG": "ar", "AE": "ar", "MA": "ar", "DZ": "ar", "TN": "ar",
+    "IR": "fa", "PK": "ur", "BD": "bn",
+}
+
+# Distribución de teclado (kbd) por país cuando el ISO en minúscula no coincide.
+_LATAM = "MX AR CL CO PE VE EC BO PY UY CR PA GT HN SV NI DO CU PR".split()
+_COUNTRY_KEYMAP = {
+    **{c: ["la-latin1", "latam"] for c in _LATAM},
+    "GB": ["uk"], "IE": ["uk"], "JP": ["jp106", "jp"], "KR": ["kr106", "kr", "ko"],
+    "BR": ["br-abnt2", "br-abnt"], "PT": ["pt-latin1", "pt"], "SE": ["sv-latin1"],
+    "AT": ["de-latin1-nodeadkeys", "de-latin1", "de"], "DE": ["de-latin1-nodeadkeys", "de-latin1", "de"],
+    "CH": ["sg-latin1", "de_CH-latin1", "fr_CH-latin1"], "BE": ["be-latin1", "be2-latin1"],
+    "CA": ["cf", "us"], "UA": ["ua-utf", "ua"], "CZ": ["cz-qwertz", "cz"], "SK": ["sk-qwertz"],
+    "DK": ["dk-latin1", "dk"], "NO": ["no-latin1", "no"], "FI": ["fi"], "RU": ["ru"],
+    "TR": ["trq", "tr_q-latin5", "tr"], "CN": ["us"], "TW": ["us"], "HK": ["us"],
+    "AU": ["us"], "NZ": ["us"], "IN": ["us"], "ZA": ["us"], "US": ["us"], "PL": ["pl2", "pl"],
+    "IT": ["it"], "FR": ["fr-latin9", "fr"], "ES": ["es"], "GR": ["gr"], "HU": ["hu"],
+}
 
 
 def locale_display_name(locale):
@@ -30,7 +66,7 @@ class LanguagePage(QWidget):
 
     def setup_ui(self, sys_data):
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(32, 24, 32, 12)
+        main_layout.setContentsMargins(*styles.margins(32, 24, 32, 12))
         main_layout.setSpacing(0)
 
         # Titulo de pagina
@@ -45,6 +81,11 @@ class LanguagePage(QWidget):
         card_layout = QVBoxLayout(card)
         card_layout.setContentsMargins(24, 20, 24, 20)
         card_layout.setSpacing(16)
+
+        # Mapamundi: clic en un país → zona horaria más cercana al clic
+        zones, country_names = load_zone_tab()
+        self.world_map = WorldMap(country_names)
+        card_layout.addWidget(self.world_map, 1)
 
         self.form_layout = QFormLayout()
         self.form_layout.setVerticalSpacing(14)
@@ -61,6 +102,15 @@ class LanguagePage(QWidget):
         self.lbl_city = QLabel()
         self.lbl_language = QLabel()
         self.lbl_keyboard = QLabel()
+        self.btn_keytest = QToolButton()
+        self.btn_keytest.setCheckable(True)
+        self.btn_keytest.setAutoRaise(True)
+        self.btn_keytest.setArrowType(Qt.RightArrow)
+        self.btn_keytest.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.btn_keytest.setCursor(Qt.PointingHandCursor)
+        self.btn_keytest.toggled.connect(self._toggle_keytest)
+        self.teclado_test = KeyboardTestEdit()
+        self.teclado_test.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
         if sys_data:
             self.timezones = sys_data["timezones"]
@@ -97,10 +147,146 @@ class LanguagePage(QWidget):
         self.form_layout.addRow(self.lbl_city, self.ciudad_combo)
         self.form_layout.addRow(self.lbl_language, self.idioma_combo)
         self.form_layout.addRow(self.lbl_keyboard, self.teclado_combo)
+        self.form_layout.addRow(self.btn_keytest)
+        self.form_layout.addRow(self.teclado_test)
+        self.form_layout.setRowVisible(self.teclado_test, False)
+        self.teclado_combo.currentIndexChanged.connect(self._on_keymap_changed)
+        self._on_keymap_changed()
 
         card_layout.addLayout(self.form_layout)
 
+        self._init_map(zones, sys_data)
+
         main_layout.addWidget(card, 1)
+
+    def _init_map(self, zones, sys_data):
+        # Solo se usan las zonas que el instalador ofrece en los combos.
+        self._pos, self._by_iso = {}, {}
+        available = (sys_data or {}).get("timezones", {})
+        for tz, (iso, lon, lat) in zones.items():
+            region, _, city = tz.partition("/")
+            if city in available.get(region, ()):
+                self._pos[f"{region}/{city}"] = (iso, lon, lat)
+                self._by_iso.setdefault(iso, []).append((region, city, lon, lat))
+        if not self._pos:
+            self.world_map.hide()
+            return
+        self.world_map.picked.connect(self._on_map_picked)
+        self.world_map.zone_picked.connect(self._on_zone_picked)
+        self.world_map.set_points(
+            (key, lon, lat, f"{city.replace('_', ' ')} ({region})")
+            for key, (iso, lon, lat) in self._pos.items()
+            for region, _, city in [key.partition("/")]
+        )
+        # Cambio manual de región/ciudad en los combos: mismo comportamiento.
+        self.region_combo.activated.connect(lambda _i: self._apply_country_defaults(self._current_iso()))
+        self.ciudad_combo.activated.connect(lambda _i: self._apply_country_defaults(self._current_iso()))
+        self.region_combo.currentIndexChanged.connect(self._sync_map)
+        self.ciudad_combo.currentIndexChanged.connect(self._sync_map)
+        self._sync_map()
+
+    def _on_map_picked(self, iso, lon, lat):
+        best = min(self._by_iso.get(iso, []), default=None,
+                   key=lambda z: (z[2] - lon) ** 2 + (z[3] - lat) ** 2)
+        if best is None:
+            return
+        region, city = best[0], best[1]
+        self.region_combo.setCurrentIndex(max(0, self.region_combo.findData(region)))
+        self.ciudad_combo.setCurrentIndex(max(0, self.ciudad_combo.findText(city)))
+        self._apply_country_defaults(iso)
+
+    def _on_zone_picked(self, key):
+        info = self._pos.get(key)
+        if info is None:
+            return
+        region, _, city = key.partition("/")
+        self.region_combo.setCurrentIndex(max(0, self.region_combo.findData(region)))
+        self.ciudad_combo.setCurrentIndex(max(0, self.ciudad_combo.findText(city)))
+        self._apply_country_defaults(info[0])
+
+    def _toggle_keytest(self, checked):
+        self.btn_keytest.setArrowType(Qt.DownArrow if checked else Qt.RightArrow)
+        self.form_layout.setRowVisible(self.teclado_test, checked)
+        if checked:
+            self.teclado_test.setFocus()
+
+    def _on_keymap_changed(self, *_):
+        self.teclado_test.set_keymap(self.teclado_combo.currentData())
+        self._update_keytest_placeholder()
+
+    def _update_keytest_placeholder(self):
+        self.teclado_test.setPlaceholderText(
+            self.tr("Escribe aquí para probar el teclado")
+            if self.teclado_test.previewable
+            else self.tr("No se puede previsualizar esta distribución")
+        )
+
+    def _current_iso(self):
+        info = self._pos.get(f"{self.region_combo.currentData()}/{self.ciudad_combo.currentText()}")
+        return info[0] if info else ""
+
+    def _apply_country_defaults(self, iso):
+        """Al elegir un país, selecciona su idioma y el teclado más cercano
+        entre los disponibles; si no hay uno propio, usa el del idioma o,
+        en último caso, deja el valor actual."""
+        if not iso:
+            return
+        loc = self._pick_locale(iso)
+        if loc is not None:
+            self.idioma_combo.setCurrentIndex(loc)
+        key = self._pick_keymap(iso)
+        if key is not None:
+            self.teclado_combo.setCurrentIndex(key)
+
+    def _pick_locale(self, iso):
+        items = [(i, self.idioma_combo.itemData(i)) for i in range(self.idioma_combo.count())]
+
+        def parts(l):
+            base = l.split(".", 1)[0].split("@", 1)[0]
+            lang, _, reg = base.partition("_")
+            return lang, reg
+
+        lang = _COUNTRY_LANG.get(iso)
+        # 1) locale del propio país, preferiendo el idioma principal
+        own = [(i, l) for i, l in items if parts(l)[1] == iso]
+        if own:
+            own.sort(key=lambda t: (parts(t[1])[0] != lang, t[1]))
+            return own[0][0]
+        # 2) idioma principal del país (preferir el locale canónico, p. ej. es_ES)
+        if lang:
+            same = [(i, l) for i, l in items if parts(l)[0] == lang]
+            if same:
+                same.sort(key=lambda t: (parts(t[1])[1] != lang.upper(), t[1]))
+                return same[0][0]
+        # 3) inglés como último recurso disponible
+        for i, l in items:
+            if l.startswith("en_US"):
+                return i
+        return None
+
+    def _pick_keymap(self, iso):
+        ids = {self.teclado_combo.itemData(i): i for i in range(self.teclado_combo.count())}
+        for k in _COUNTRY_KEYMAP.get(iso, []):
+            if k in ids:
+                return ids[k]
+        if iso.lower() in ids:
+            return ids[iso.lower()]
+        lang = _COUNTRY_LANG.get(iso)
+        if lang and lang in ids:
+            return ids[lang]
+        # prefijo (p. ej. "de-latin1" para DE, "fr_CH-latin1" para CH)
+        for k, i in sorted(ids.items()):
+            if k.lower().startswith(iso.lower()) and len(iso) >= 2:
+                return i
+        return None
+
+    def _sync_map(self, *_):
+        city = self.ciudad_combo.currentText()
+        info = self._pos.get(f"{self.region_combo.currentData()}/{city}")
+        if info:
+            self.world_map.set_selection(*info, city.replace("_", " "))
+        else:
+            self.world_map.set_selection()
 
     def _region_display_name(self, region):
         # Zonas horarias pasadas por tr para traducir
@@ -156,6 +342,8 @@ class LanguagePage(QWidget):
         self.lbl_city.setText(self.tr("Ciudad:"))
         self.lbl_language.setText(self.tr("Idioma:"))
         self.lbl_keyboard.setText(self.tr("Teclado:"))
+        self.btn_keytest.setText(self.tr("Probar teclado:").rstrip(" :："))
+        self._update_keytest_placeholder()
 
         self._retranslate_region_items()
 

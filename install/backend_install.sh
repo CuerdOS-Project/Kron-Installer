@@ -68,7 +68,15 @@ add_fstab_entry() {
 
 # Crea sistemas de archivos y monta particiones
 create_filesystems() {
-    local mnts dev mntpt fstype mkfs uuid sep_home=0
+    local mnts dev mntpt fstype mkfs uuid sep_home=0 sep_log=0 sep_pkg=0
+
+    # Igual con @log y @pkg: una partición propia sustituye al subvolumen.
+    if awk '$1=="MOUNTPOINT" && ($5=="/var" || $5=="/var/log") {f=1} END {exit !f}' "$CONF_FILE"; then
+        sep_log=1
+    fi
+    if awk '$1=="MOUNTPOINT" && ($5=="/var" || $5=="/var/cache" || $5=="/var/cache/xbps") {f=1} END {exit !f}' "$CONF_FILE"; then
+        sep_pkg=1
+    fi
 
     # ¿Hay una partición /home aparte? Entonces btrfs no debe crear @home
     # (si no, /home quedaría montado dos veces en el fstab).
@@ -154,8 +162,12 @@ create_filesystems() {
                 if [ "$sep_home" -eq 0 ]; then
                     btrfs subvolume create "$TARGETDIR/@home" || die "Error creating @home"
                 fi
-                btrfs subvolume create "$TARGETDIR/@log" || die "Error creating @log"
-                btrfs subvolume create "$TARGETDIR/@pkg" || die "Error creating @pkg"
+                if [ "$sep_log" -eq 0 ]; then
+                    btrfs subvolume create "$TARGETDIR/@log" || die "Error creating @log"
+                fi
+                if [ "$sep_pkg" -eq 0 ]; then
+                    btrfs subvolume create "$TARGETDIR/@pkg" || die "Error creating @pkg"
+                fi
 
                 umount "$TARGETDIR" || die "Error unmounting temporary BTRFS"
 
@@ -169,16 +181,24 @@ create_filesystems() {
                 if [ "$sep_home" -eq 0 ]; then
                     mount -o subvol=@home "$dev" "$TARGETDIR/home" || die "Error mounting subvol @home"
                 fi
-                mount -o subvol=@log  "$dev" "$TARGETDIR/var/log" || die "Error mounting subvol @log"
-                mount -o subvol=@pkg  "$dev" "$TARGETDIR/var/cache/xbps" || die "Error mounting subvol @pkg"
+                if [ "$sep_log" -eq 0 ]; then
+                    mount -o subvol=@log "$dev" "$TARGETDIR/var/log" || die "Error mounting subvol @log"
+                fi
+                if [ "$sep_pkg" -eq 0 ]; then
+                    mount -o subvol=@pkg "$dev" "$TARGETDIR/var/cache/xbps" || die "Error mounting subvol @pkg"
+                fi
 
                 uuid=$(blkid -o value -s UUID "$dev")
                 add_fstab_entry "$uuid" / btrfs defaults,subvol=@ 0
                 if [ "$sep_home" -eq 0 ]; then
                     add_fstab_entry "$uuid" /home btrfs defaults,subvol=@home 0
                 fi
-                add_fstab_entry "$uuid" /var/log btrfs defaults,subvol=@log 0
-                add_fstab_entry "$uuid" /var/cache/xbps btrfs defaults,subvol=@pkg 0
+                if [ "$sep_log" -eq 0 ]; then
+                    add_fstab_entry "$uuid" /var/log btrfs defaults,subvol=@log 0
+                fi
+                if [ "$sep_pkg" -eq 0 ]; then
+                    add_fstab_entry "$uuid" /var/cache/xbps btrfs defaults,subvol=@pkg 0
+                fi
 
                 continue
             fi
@@ -354,6 +374,84 @@ set_locale() {
     chroot "$TARGETDIR" xbps-reconfigure -f glibc-locales
 }
 
+# KDE Plasma toma el idioma de la sesión de ~/.config/plasma-localerc, no de
+# /etc/locale.conf. Se deja en /etc/skel (igual que kxkbrc) para que el usuario
+# creado después lo reciba, y apply_plasma_language_to_user() cubre el caso en
+# que /home ya existía (useradd -m NO copia skel a un home existente).
+# En LANGUAGE va primero el idioma exacto (es_ES, pt_BR, ca_ES@valencia...) y
+# luego el genérico (es, pt, ca@valencia).
+# Rellena PLASMA_LOCALE y PLASMA_LANGUAGE; devuelve 1 si no hay nada que configurar.
+compute_plasma_language() {
+    PLASMA_LOCALE="$(get_option LOCALE)"
+    PLASMA_LANGUAGE=""
+    case "$PLASMA_LOCALE" in ""|C|C.*|POSIX) return 1 ;; esac
+    if [[ ! "$PLASMA_LOCALE" =~ ^[A-Za-z]{2,3}(_[A-Za-z0-9]+)?(\.[A-Za-z0-9-]+)?(@[A-Za-z0-9]+)?$ ]]; then
+        echo "WARNING: unexpected locale '$PLASMA_LOCALE'; Plasma language not configured" >&2
+        return 1
+    fi
+    local base="${PLASMA_LOCALE%%[.@]*}" mod=""
+    [[ "$PLASMA_LOCALE" == *@* ]] && mod="@${PLASMA_LOCALE##*@}"
+    PLASMA_LANGUAGE="${base}${mod}"
+    [ "${base%%_*}${mod}" != "$PLASMA_LANGUAGE" ] && PLASMA_LANGUAGE="${PLASMA_LANGUAGE}:${base%%_*}${mod}"
+    return 0
+}
+
+# Escribe un plasma-localerc nuevo en $1
+write_plasma_localerc() {
+    cat > "$1" <<EOF
+[Formats]
+LANG=$PLASMA_LOCALE
+
+[Translations]
+LANGUAGE=$PLASMA_LANGUAGE
+EOF
+}
+
+# Pone key=value dentro de [section] del ini $1, conservando el resto de claves
+ini_set_key() {
+    local file="$1" section="$2" key="$3" value="$4" tmp
+    tmp="$(mktemp)" || return 1
+    awk -v sec="$section" -v key="$key" -v val="$value" '
+        function flush() { if (insec && !done) { print key "=" val; done = 1 } }
+        /^\[.*\]$/ { flush(); insec = ($0 == "[" sec "]"); if (insec) found = 1 }
+        insec && index($0, key "=") == 1 { if (!done) { print key "=" val; done = 1 } next }
+        { print }
+        END { flush(); if (!found) { print ""; print "[" sec "]"; print key "=" val } }
+    ' "$file" > "$tmp" && cat "$tmp" > "$file"
+    rm -f "$tmp"
+}
+
+set_plasma_language() {
+    compute_plasma_language || return 0
+    install -d "$TARGETDIR/etc/skel/.config"
+    write_plasma_localerc "$TARGETDIR/etc/skel/.config/plasma-localerc"
+    chmod 0644 "$TARGETDIR/etc/skel/.config/plasma-localerc"
+}
+
+# Aplica el idioma directamente al home del usuario final. Necesario cuando se
+# conserva un /home existente: ahí useradd no copia skel y el usuario quedaría
+# con el idioma antiguo (o en inglés). Si ya hay un plasma-localerc se actualizan
+# solo las claves de idioma, respetando el resto de su configuración.
+apply_plasma_language_to_user() {
+    local user="$1" home conf
+    [ -n "$user" ] || return 0
+    compute_plasma_language || return 0
+    home="$(chroot "$TARGETDIR" getent passwd "$user" | cut -d: -f6)"
+    [ -n "$home" ] || return 0
+    conf="$TARGETDIR$home/.config/plasma-localerc"
+
+    if [ -f "$conf" ]; then
+        ini_set_key "$conf" Formats LANG "$PLASMA_LOCALE"
+        ini_set_key "$conf" Translations LANGUAGE "$PLASMA_LANGUAGE"
+    else
+        install -d "$TARGETDIR$home/.config"
+        write_plasma_localerc "$conf"
+        chmod 0644 "$conf"
+    fi
+    # Propiedad al usuario (rutas relativas al chroot); no tocar el resto del home
+    chroot "$TARGETDIR" chown "$user:" "$home/.config" "$home/.config/plasma-localerc" 2>/dev/null || :
+}
+
 # Pone KEYMAP=$2 en el fichero $1 (sustituye la línea existente o la añade al final)
 set_console_keymap() {
     if grep -Eq '^[[:space:]]*KEYMAP[[:space:]]*=' "$1"; then
@@ -408,6 +506,9 @@ set_keymap() {
         tr-winkeys) XKB_LAYOUT="tr"; XKB_VARIANT="winkeys" ;;
         *-*|*_*) XKB_LAYOUT="${KEYMAP%%[-_]*}" ;;
     esac
+    # Los usan set_desktop_configs() y apply_desktop_to_user()
+    KRON_XKB_LAYOUT="$XKB_LAYOUT"
+    KRON_XKB_VARIANT="$XKB_VARIANT"
 
     # Xorg
     install -d "$TARGETDIR/etc/X11/xorg.conf.d"
@@ -497,6 +598,76 @@ EOF
     chmod 0644 "$TARGETDIR/etc/skel/.config/kxkbrc"
 }
 
+# Pone KEY=VALUE en un fichero de variables (environment de labwc)
+env_set_key() {
+    if grep -q "^$2=" "$1" 2>/dev/null; then
+        sed -i "s|^$2=.*|$2=$3|" "$1"
+    else
+        printf '%s=%s\n' "$2" "$3" >> "$1"
+    fi
+}
+
+# Idioma y teclado de LXQt y teclado de labwc dentro del directorio $1
+# (equivalente a ~/.config o /etc/xdg). Conserva las demás claves.
+write_desktop_config() {
+    local base="$1" file
+
+    if [ -x "$TARGETDIR/usr/bin/lxqt-session" ]; then
+        file="$base/lxqt/session.conf"
+        install -d "$base/lxqt"
+        touch "$file"
+        if compute_plasma_language; then
+            ini_set_key "$file" Environment LANG "$PLASMA_LOCALE"
+            ini_set_key "$file" Environment LANGUAGE "$PLASMA_LANGUAGE"
+        fi
+        if [ -n "${KRON_XKB_LAYOUT:-}" ]; then
+            ini_set_key "$file" Keyboard layout "$KRON_XKB_LAYOUT"
+            ini_set_key "$file" Keyboard variant "$KRON_XKB_VARIANT"
+        fi
+        chmod 0644 "$file"
+    fi
+
+    if [ -x "$TARGETDIR/usr/bin/labwc" ] && [ -n "${KRON_XKB_LAYOUT:-}" ]; then
+        file="$base/labwc/environment"
+        install -d "$base/labwc"
+        touch "$file"
+        env_set_key "$file" XKB_DEFAULT_LAYOUT "$KRON_XKB_LAYOUT"
+        env_set_key "$file" XKB_DEFAULT_VARIANT "$KRON_XKB_VARIANT"
+        chmod 0644 "$file"
+    fi
+}
+
+set_desktop_configs() {
+    write_desktop_config "$TARGETDIR/etc/xdg"
+    write_desktop_config "$TARGETDIR/etc/skel/.config"
+
+    # Openbox ejecuta el autostart del sistema además del del usuario
+    if [ -x "$TARGETDIR/usr/bin/openbox" ] && [ -n "${KRON_XKB_LAYOUT:-}" ]; then
+        local auto="$TARGETDIR/etc/xdg/openbox/autostart"
+        install -d "${auto%/*}"
+        touch "$auto"
+        sed -i '/# kron-keyboard$/d' "$auto"
+        printf "setxkbmap -layout '%s' -variant '%s' # kron-keyboard\n" \
+            "$KRON_XKB_LAYOUT" "$KRON_XKB_VARIANT" >> "$auto"
+    fi
+}
+
+# Cubre un /home conservado, donde useradd no copia skel
+apply_desktop_to_user() {
+    local user="$1" home dir
+    home="$(chroot "$TARGETDIR" getent passwd "$user" | cut -d: -f6)"
+    [ -n "$home" ] || return 0
+    write_desktop_config "$TARGETDIR$home/.config"
+    for dir in .config .config/lxqt .config/labwc; do
+        [ -e "$TARGETDIR$home/$dir" ] || continue
+        chroot "$TARGETDIR" chown "$user:" "$home/$dir"
+    done
+    for dir in .config/lxqt/session.conf .config/labwc/environment; do
+        [ -e "$TARGETDIR$home/$dir" ] || continue
+        chroot "$TARGETDIR" chown "$user:" "$home/$dir"
+    done
+}
+
 set_rootpassword() {
     echo "root:$(get_option ROOTPASSWORD)" | chroot "$TARGETDIR" chpasswd -c SHA512 \
         || die "Error setting root password"
@@ -513,6 +684,10 @@ set_useraccount() {
         echo "$USERLOGIN:$(get_option USERPASSWORD)" | \
             chroot "$TARGETDIR" chpasswd -c SHA512 \
             || die "Error setting password for $USERLOGIN"
+
+        # Idioma de Plasma para el usuario final (cubre también un /home existente)
+        apply_plasma_language_to_user "$USERLOGIN"
+        apply_desktop_to_user "$USERLOGIN"
 
         # Sudoers
         if [ -d "$TARGETDIR/etc/sudoers.d" ]; then
@@ -594,6 +769,69 @@ disable_gdm_autologin() {
     done
 }
 
+# Sesiones que el auto-login de SDDM/LightDM sabe elegir, por prioridad:
+# labwc, KDE Plasma (Wayland), GNOME y Xfce. greetd tiene su propio lanzador.
+AUTOLOGIN_SESSIONS="labwc plasma plasmawayland gnome-wayland gnome xfce-wayland xfce"
+
+# Sesión del auto-login del live; vale en el sistema instalado (mismo rootfs).
+LIVE_AUTOLOGIN_SESSION=""
+
+# Quita la sección [$2] de un fichero INI ($1).
+strip_ini_section() {
+    local tmp
+    [ -f "$1" ] && tmp="$(mktemp)" || return 0
+    awk -v sec="$2" '
+        /^[ \t]*\[/ { skip = ($0 ~ "^[ \t]*\\[" sec "\\][ \t]*$") }
+        !skip
+    ' "$1" > "$tmp" && cat "$tmp" > "$1"
+    rm -f "$tmp"
+}
+
+# Borra el auto-login heredado del live (usuario ya eliminado) en SDDM y
+# LightDM, recordando su sesión. Hay que limpiar también /etc/sddm.conf y
+# lightdm.conf: tienen más prioridad que los .conf.d y anularían el nuestro.
+clear_live_autologin() {
+    local conf session
+    for conf in "$TARGETDIR/etc/sddm.conf" "$TARGETDIR"/etc/sddm.conf.d/*.conf \
+                "$TARGETDIR"/usr/lib/sddm/sddm.conf.d/*.conf; do
+        [ -f "$conf" ] || continue
+        session="$(awk '/^[ \t]*\[/ { al = ($0 ~ /^[ \t]*\[Autologin\][ \t]*$/) }
+                        al && /^[ \t]*Session[ \t]*=/ { sub(/^[^=]*=[ \t]*/, ""); print; exit }' "$conf")"
+        LIVE_AUTOLOGIN_SESSION="${LIVE_AUTOLOGIN_SESSION:-$session}"
+        strip_ini_section "$conf" "Autologin"
+    done
+    for conf in "$TARGETDIR/etc/lightdm/lightdm.conf" "$TARGETDIR"/etc/lightdm/lightdm.conf.d/*.conf \
+                "$TARGETDIR"/usr/share/lightdm/lightdm.conf.d/*.conf; do
+        [ -f "$conf" ] || continue
+        session="$(sed -nE 's/^[[:space:]]*autologin-session[[:space:]]*=[[:space:]]*//p' "$conf" | head -n1)"
+        LIVE_AUTOLOGIN_SESSION="${LIVE_AUTOLOGIN_SESSION:-$session}"
+        sed -i -E '/^[[:space:]]*autologin-(user|user-timeout|session|guest)[[:space:]]*=/d' "$conf"
+    done
+}
+
+# Nombre (sin .desktop) de la sesión instalada que usará el auto-login: la del
+# live y, si no está, la primera de AUTOLOGIN_SESSIONS. Vacío si no hay ninguna.
+pick_autologin_session() {
+    local name dir
+    for name in "${LIVE_AUTOLOGIN_SESSION%.desktop}" $AUTOLOGIN_SESSIONS; do
+        [ -n "$name" ] || continue
+        for dir in wayland-sessions xsessions; do
+            [ -f "$TARGETDIR/usr/share/$dir/$name.desktop" ] && { echo "$name"; return 0; }
+        done
+    done
+}
+
+# El PAM de lightdm-autologin puede exigir pertenecer a un grupo concreto.
+lightdm_autologin_group() {
+    local grp
+    grp="$(sed -nE 's/.*pam_succeed_if\.so.*ingroup[[:space:]]+([A-Za-z0-9_-]+).*/\1/p' \
+        "$TARGETDIR/etc/pam.d/lightdm-autologin" 2>/dev/null | head -n1)"
+    [ -n "$grp" ] || return 0
+    chroot "$TARGETDIR" getent group "$grp" >/dev/null 2>&1 \
+        || chroot "$TARGETDIR" groupadd -r "$grp" >/dev/null 2>&1
+    chroot "$TARGETDIR" usermod -aG "$grp" "$1" >/dev/null 2>&1 || :
+}
+
 # Configura el inicio de sesión automático en el display manager soportado.
 set_autologin() {
     local enabled="$(get_option AUTOLOGIN)"
@@ -601,13 +839,16 @@ set_autologin() {
     local userlogin="$(get_option USERLOGIN)"
 
     # Estado por defecto: sin auto-login. Borra el auto-login heredado del
-    # live para que GDM no intente entrar con el usuario ya eliminado.
+    # live para que GDM, SDDM y LightDM no intenten entrar con el usuario ya eliminado.
     disable_gdm_autologin
+    clear_live_autologin
 
     # Solo se activa si lo hubo pedido Y existe el usuario creado.
     if [ "$enabled" != "1" ] || [ -z "$userlogin" ]; then
         return 0
     fi
+    local session
+    session="$(pick_autologin_session)"
 
     case "$manager" in
         sddm)
@@ -615,7 +856,7 @@ set_autologin() {
             cat > "$TARGETDIR/etc/sddm.conf.d/10-kron-autologin.conf" <<EOF
 [Autologin]
 User=$userlogin
-Session=default.desktop
+${session:+Session=$session.desktop}
 Relogin=false
 EOF
             ;;
@@ -625,7 +866,9 @@ EOF
 [Seat:*]
 autologin-user=$userlogin
 autologin-user-timeout=0
+${session:+autologin-session=$session}
 EOF
+            lightdm_autologin_group "$userlogin"
             ;;
         gdm)
             local target_gdm_config
@@ -861,6 +1104,32 @@ bios_boot_failed() {
     fi
 }
 
+# Arranque dual: añade Windows al menú y registra CuerdOS en el firmware, que
+# de lo contrario seguiría arrancando directamente el otro sistema.
+setup_dualboot() {
+    local esp="$1" loader="$2" part guid tmp node disk num
+    tmp="$(mktemp -d)" || return 0
+    for part in $(lsblk -lnpo NAME,FSTYPE | awk '$2=="vfat" {print $1}'); do
+        mount -o ro "$part" "$tmp" 2>/dev/null || continue
+        if [ -f "$tmp/EFI/Microsoft/Boot/bootmgfw.efi" ]; then
+            guid="$(blkid -s PARTUUID -o value "$part")"
+            printf '\n/Windows\n    protocol: efi\n    path: guid(%s):/EFI/Microsoft/Boot/bootmgfw.efi\n' \
+                "$guid" >> "$esp/limine.conf"
+            umount "$tmp"
+            break
+        fi
+        umount "$tmp"
+    done
+    rmdir "$tmp"
+
+    node="$(findmnt -rno SOURCE "$esp")"
+    disk="/dev/$(lsblk -no PKNAME "$node" | head -n1)"
+    num="$(lsblk -no PARTN "$node" | head -n1)"
+    efibootmgr --create --disk "$disk" --part "$num" --label CuerdOS \
+        --loader "\\EFI\\BOOT\\$loader" \
+        || echo "WARNING: efibootmgr failed; choose CuerdOS in the firmware boot menu" >&2
+}
+
 # Instalar Limine: binarios EFI/BIOS desde el instalador; kernels, initramfs
 # y limine.conf los gestiona el hook de kernel del sistema (40-limine-sync),
 # el mismo que se ejecuta después en cada actualización de kernel.
@@ -964,6 +1233,8 @@ set_bootloader() {
                 "Error installing Limine BIOS on $dev"
     fi
 
+    [ "$(get_option DUALBOOT)" = "1" ] && setup_dualboot "$ESP_MNT" "$efi_binary"
+
     echo "Limine installed successfully"
 }
 
@@ -1007,7 +1278,11 @@ copy_rootfs
 log_ui "REGIONAL_CONFIG"
 mount_filesystems
 install -Dm644 "$TARGET_FSTAB" "$TARGETDIR/etc/fstab"
-echo "tmpfs /tmp tmpfs defaults,nosuid,nodev 0 0" >> "$TARGETDIR/etc/fstab"
+if awk '$2=="/tmp" {f=1} END {exit !f}' "$TARGET_FSTAB"; then
+    chmod 1777 "$TARGETDIR/tmp"
+else
+    echo "tmpfs /tmp tmpfs defaults,nosuid,nodev 0 0" >> "$TARGETDIR/etc/fstab"
+fi
 touch "$TARGETDIR/etc/cuerdos-release"
 
 if [ "$USE_LUKS" = "1" ]; then
@@ -1018,6 +1293,8 @@ fi
 
 set_keymap
 set_locale
+set_plasma_language
+set_desktop_configs
 set_timezone
 set_hostname
 

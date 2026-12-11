@@ -77,6 +77,12 @@ class SystemDetector:
             return 0
 
     @staticmethod
+    def partition_path(disk, number):
+        """Ruta de la partición N de un disco: /dev/sda -> /dev/sda1,
+        /dev/nvme0n1 -> /dev/nvme0n1p1 (si el disco acaba en dígito, lleva 'p')."""
+        return f"{disk}{'p' if disk[-1:].isdigit() else ''}{number}"
+
+    @staticmethod
     def disk_of_partition(dev):
         """Devuelve el disco al que pertenece una partición (/dev/sda2 -> /dev/sda).
 
@@ -170,6 +176,45 @@ class SystemDetector:
 
         return {SystemDetector.disk_of_partition(d) for d in live_devs}
 
+    _LAYOUT_COLUMNS = ("NAME,PATH,TYPE,SIZE,START,FSTYPE,PARTTYPE,PARTN,"
+                       "PTTYPE,MODEL,LABEL,PARTLABEL")
+
+    @staticmethod
+    def lsblk_layout():
+        """Estado real de los discos para el editor de particiones.
+
+        Devuelve el JSON de ``lsblk -b`` (tamaños en bytes, inicio en
+        sectores de 512 B) o ``{"blockdevices": []}`` si falla. Se pide
+        MOUNTPOINTS (util-linux >= 2.37) y, si esa columna no existe, MOUNTPOINT.
+        """
+        for mcol in ("MOUNTPOINTS", "MOUNTPOINT"):
+            try:
+                out = subprocess.run(
+                    ["lsblk", "-b", "-J", "-o",
+                     SystemDetector._LAYOUT_COLUMNS + "," + mcol],
+                    capture_output=True, text=True, check=True,
+                ).stdout
+                return json.loads(out)
+            except Exception as e:
+                last = e
+        print(f"Error reading disk layout: {last}")
+        return {"blockdevices": []}
+
+    @staticmethod
+    def has_nvidia():
+        """¿Hay una GPU NVIDIA? (mismo criterio que auto_partition.sh)."""
+        for dev in glob.glob("/sys/bus/pci/devices/*"):
+            try:
+                with open(os.path.join(dev, "vendor")) as f:
+                    vendor = f.read().strip()
+                with open(os.path.join(dev, "class")) as f:
+                    cls = f.read().strip()
+            except OSError:
+                continue
+            if vendor == "0x10de" and cls.startswith("0x03"):
+                return True
+        return False
+
     @staticmethod
     def get_partitions_detailed():
         """
@@ -223,8 +268,13 @@ class SystemDetector:
             if os.path.isdir(region_path) and region not in ignore:
                 cities = []
                 for city in os.listdir(region_path):
-                    if os.path.isfile(os.path.join(region_path, city)):
+                    city_path = os.path.join(region_path, city)
+                    if os.path.isfile(city_path):
                         cities.append(city)
+                    elif os.path.isdir(city_path):
+                        # Zonas anidadas: America/Argentina/Buenos_Aires, etc.
+                        cities.extend(f"{city}/{sub}" for sub in os.listdir(city_path)
+                                      if os.path.isfile(os.path.join(city_path, sub)))
                 if cities:
                     zones[region] = sorted(cities)
         return zones

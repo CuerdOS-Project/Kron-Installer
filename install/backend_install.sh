@@ -960,30 +960,37 @@ update_system() {
     echo "System updated"
 }
 
+# Devuelve el paquete de driver NVIDIA que corresponde a una línea de lspci.
+# Se usa el nombre en clave del chip (GP106, TU117...) y no el número comercial,
+# porque este no identifica la arquitectura (una GTX 750 es Maxwell y una
+# GTX 780 es Kepler, aunque ambas caerían en "700").
+#   GF*                  Fermi (GTX 400/500)           -> nvidia390
+#   GK*                  Kepler (GTX 600/700)          -> nvidia470
+#   GM*, GP*, GV*        Maxwell, Pascal, Volta        -> nvidia580
+#   TU*, GA*, AD*, GB*, GH*  Turing (GTX 16/RTX 20) y posteriores -> nvidia
+#   "Device"             id ausente en pci.ids: GPU más nueva que la ISO -> nvidia
+#   Resto (Tesla: G80, G9x, GT2xx y anteriores) -> ninguno, se usa nouveau
+nvidia_driver_for_line() {
+    local chip
+    chip=$(echo "$1" | sed -nE 's/.*NVIDIA Corporation ([A-Za-z0-9]+).*/\1/p')
+
+    case "$chip" in
+        GF*)                         echo "nvidia390" ;;
+        GK*)                         echo "nvidia470" ;;
+        GM*|GP*|GV*)                 echo "nvidia580" ;;
+        TU*|GA*|AD*|GB*|GH*|Device)  echo "nvidia" ;;
+        *)                           echo "" ;;
+    esac
+}
+
 get_nvidia_driver() {
-    # Detectar tarjeta NVIDIA
+    # Solo la GPU (no el dispositivo de audio HDMI de la tarjeta), la primera
     local info
-    info=$(lspci | grep -i nvidia)
+    info=$(lspci | grep -iE 'VGA|3D controller|Display controller' | grep -i -m1 nvidia)
 
-    # Extraer serie de la GPU (solo la primera coincidencia)
-    local series
-    series=$(echo "$info" | grep -oP '\b[0-9]{3,}\b' | head -n1)
-
-    local driver=""
-
-    if [ -n "$series" ]; then
-        if [ "$series" -ge 1600 ]; then
-            driver="nvidia"
-        elif [ "$series" -ge 700 ]; then
-            driver="nvidia580"
-        elif [ "$series" -ge 600 ]; then
-            driver="nvidia470"
-        elif [ "$series" -ge 400 ]; then
-            driver="nvidia390"
-        fi
+    if [ -n "$info" ]; then
+        nvidia_driver_for_line "$info"
     fi
-
-    echo "$driver"
 }
 
 install_nvidia_driver() {

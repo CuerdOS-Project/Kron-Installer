@@ -1,4 +1,5 @@
 import re
+from utils import alongside
 
 from PySide6.QtWidgets import QMessageBox
 from PySide6.QtCore import QObject
@@ -139,8 +140,6 @@ class InstallerConfigCollector(QObject):
             # --- 4. Discos ---
             pag_discos = self.paginas["discos"]
 
-            raw_parts = pag_discos.obtener_seleccion()
-
             # --- Cifrado LUKS2 (opcional, casilla en la página de discos) ---
             data["LUKS"] = "1" if pag_discos.luks_check.isChecked() else "0"
             if data["LUKS"] == "1":
@@ -151,92 +150,62 @@ class InstallerConfigCollector(QObject):
                     )
                     return None
                 data["LUKSPASSWORD"] = pag_discos.luks_pass.text()
-                # Política de cifrado: TODO dentro del contenedor raíz (igual
-                # que los instaladores guiados de las grandes distros). Sin
-                # /home ni swap en particiones separadas.
-                raw_parts["home"] = None
-                raw_parts["swap"] = None
             else:
                 data["LUKSPASSWORD"] = ""
-            partitions = []
-            filesys = pag_discos.filesys_combo.currentText().lower()
-
-            # Validaciones y creación de particiones
-            # El ESP (/boot/efi) es obligatorio también en BIOS: Limine solo
-            # puede leer FAT32, incluso arrancando por MBR.
-            part_checks = [
-                ("root", "/", True, self.tr("Debe seleccionar una partición Raíz (/).")),
-                ("efi", "/boot/efi", True, self.tr("Debe seleccionar una partición EFI (/boot/efi), ya sea un equipo UEFI o BIOS.")),
-            ]
-
-            for key, point, must_format, msg in part_checks:
-                if raw_parts[key] is None:
-                    QMessageBox.warning(self.parent, self.tr("Error"), msg)
-                    return None
-                dev = raw_parts[key]
-                do_format = must_format
-                # Una EFI que ya es FAT se conserva tal cual (puede contener el
-                # arranque de otros sistemas, p.ej. Windows). Solo se formatea
-                # si está vacía o tiene otro sistema de archivos.
-                if key == "efi" and pag_discos.fstype_de(dev) in ("vfat", "fat32", "fat"):
-                    do_format = False
-                partitions.append({
-                    "dev": dev,
-                    "point": point,
-                    "fs": "vfat" if key == "efi" else filesys,
-                    "format": "1" if do_format else "0"
-                })
-
-            # SWAP
-            if raw_parts["swap"] is not None:
-                partitions.append({"dev": raw_parts["swap"], "point": "none", "fs": "swap", "format": "1"})
-
-            # HOME
-            if raw_parts["home"] is not None:
-                home_dev = raw_parts["home"]
-                home_fs = pag_discos.fstype_de(home_dev)
-                supported = ("ext2", "ext3", "ext4", "btrfs", "xfs", "f2fs")
-                if not home_fs:
-                    # Partición sin sistema de archivos: se crea con el elegido
-                    # (no hay datos que perder).
-                    home_fs, home_format = filesys, "1"
-                elif home_fs in supported:
-                    # /home ya existente: se conserva y se monta con SU tipo,
-                    # no con el elegido para la raíz.
-                    home_format = "0"
-                else:
+            # --- Instalación rápida: el disco se particiona solo (EFI + raíz) ---
+            # El particionado real lo hace el hilo de instalación, DESPUÉS de la
+            # confirmación; aquí solo se calculan los nombres que tendrán.
+            if pag_discos.is_alongside():
+                page = pag_discos.along
+                if not page.ready:
                     QMessageBox.warning(
-                        self.parent,
-                        self.tr("Error"),
-                        self.tr("La partición /home tiene un sistema de archivos no soportado: {fs}.").format(fs=home_fs),
+                        self.parent, self.tr("Error"),
+                        self.tr("Analiza primero la partición que quieres reducir."))
+                    return None
+                disk, part = page.selection()
+                (data["PARTITIONS"], data["LAYOUT"], data["CHANGES"]) = alongside.build(
+                    disk, part, page.divider.keep, pag_discos.quick_fs())
+                data["BOOTLOADER"] = disk.path
+                data["DUALBOOT"] = "1"
+                return data
+
+            if pag_discos.is_quick():
+                disk = pag_discos.quick_disk()
+                if not disk:
+                    QMessageBox.warning(
+                        self.parent, self.tr("Error"),
+                        self.tr("Selecciona el disco donde instalar."),
                     )
                     return None
-                partitions.append({"dev": home_dev, "point": "/home", "fs": home_fs, "format": home_format})
+                data["PARTITIONS"] = [
+                    {"dev": SystemDetector.partition_path(disk, 2), "point": "/",
+                     "fs": pag_discos.quick_fs(), "format": "1"},
+                    {"dev": SystemDetector.partition_path(disk, 1), "point": "/boot/efi",
+                     "fs": "vfat", "format": "1"},
+                ]
+                data["AUTOPART_DISK"] = disk
+                data["BOOTLOADER"] = disk
+                return data
 
-            # Comprobaciones de seguridad sobre lo seleccionado
-            devs = [p["dev"] for p in partitions]
-            if len(devs) != len(set(devs)):
+            # --- Modo manual: el editor (estilo ubiquity) ya tiene el esquema ---
+            # Los cambios de tabla se aplican al instalar (install/apply_layout.py);
+            # aquí solo se valida y se traduce al formato PARTITIONS del backend.
+            editor = pag_discos.editor
+            editor.set_luks(data["LUKS"] == "1")
+            errors = editor.error_texts()
+            if errors:
                 QMessageBox.warning(
                     self.parent,
-                    self.tr("Error"),
-                    self.tr("La misma partición está seleccionada para más de un uso."),
+                    self.tr("Particionado incompleto"),
+                    self.tr("Corrige lo siguiente antes de instalar:\n\n- ")
+                    + "\n- ".join(errors),
                 )
                 return None
-            for dev in [] if pag_discos.demo else devs:
-                mp = pag_discos.montada_en(dev)
-                if mp:
-                    QMessageBox.warning(
-                        self.parent,
-                        self.tr("Error"),
-                        self.tr("La partición {dev} está montada en {mp}. Desmóntala antes de continuar.").format(dev=dev, mp=mp),
-                    )
-                    return None
 
-            data["PARTITIONS"] = partitions
-
-            # --- BOOTLOADER ---
-            root_dev = raw_parts["root"]
-            data["BOOTLOADER"] = SystemDetector.disk_of_partition(root_dev)
+            data["PARTITIONS"] = editor.model.partitions_config()
+            data["LAYOUT"] = editor.model.plan()          # {} si no hay que tocar tablas
+            data["CHANGES"] = editor.model.changes()      # para la pantalla de confirmación
+            data["BOOTLOADER"] = editor.bootloader()
 
             return data
 

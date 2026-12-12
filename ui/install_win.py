@@ -2,14 +2,21 @@ from PySide6.QtWidgets import (
     QApplication, QWidget, QPushButton, QVBoxLayout, QHBoxLayout,
     QStackedWidget, QMessageBox, QLabel, QSizePolicy
 )
-from PySide6.QtCore import Qt, QTranslator
-from PySide6.QtGui import QPixmap
+from PySide6.QtCore import (
+    Qt, QSize, QTranslator, QPoint, QPropertyAnimation, QParallelAnimationGroup,
+    QEasingCurve,
+)
+from PySide6.QtGui import QIcon, QShortcut, QKeySequence
+from PySide6.QtWidgets import QGraphicsOpacityEffect
+from ui import styles
+from ui.intro import EntryIntro, ResultOverlay
 from ui.welcome import WelcomePage
 from ui.language import LanguagePage
 from ui.mirrors import MirrorsPage
 from ui.users import UsersPage
 from ui.disks import DisksPage
 from ui.installation import InstallationPage
+from ui.review_page import ReviewPage
 from ui.installation_error import InstallationErrorPage
 from ui.completion import CompletionPage
 from ui.about import AboutDialog
@@ -19,86 +26,133 @@ import subprocess
 import os
 
 
-class StepIndicator(QWidget):
-    # Un item individual del sidebar stepper.
+class _CenteredFooter(QWidget):
+    # Barra cuyo widget central se mantiene en el centro exacto (X=0) de la
+    # ventana, sin depender del ancho de los botones laterales.
 
-    def __init__(self, number, text_key, parent=None):
+    def __init__(self, parent=None):
         super().__init__(parent)
-        self.number = number
-        self.text_key = text_key
-        self.state = "pending"  # "pending", "active", "done"
+        self._center = None
 
-        self.setFixedHeight(46)
+    def set_center(self, widget):
+        self._center = widget
+        widget.setParent(self)
+        widget.show()
+        self._recenter()
 
+    def _recenter(self):
+        w = self._center
+        if w is None:
+            return
+        w.adjustSize()
+        w.move((self.width() - w.width()) // 2, (self.height() - w.height()) // 2)
+        w.raise_()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._recenter()
+
+
+class StepDots(QWidget):
+    # Indicador de progreso en puntos (estilo K-Hello): el punto activo es
+    # mas grande y resaltado; los pasos hechos conservan un verde suave.
+
+    def __init__(self, count, parent=None):
+        super().__init__(parent)
+        self.setObjectName("stepDots")
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(18, 4, 18, 4)
-        layout.setSpacing(12)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(10)
+        layout.setAlignment(Qt.AlignCenter)
+        self._dots = []
+        for _ in range(count):
+            d = QLabel("\u25cf")
+            d.setAlignment(Qt.AlignCenter)
+            d.setFixedWidth(18)
+            self._dots.append(d)
+            layout.addWidget(d)
+        self.set_current(0)
 
-        # Numero / check en circulo
-        self.circle_label = QLabel()
-        self.circle_label.setFixedSize(30, 30)
-        self.circle_label.setAlignment(Qt.AlignCenter)
-        self.circle_label.setStyleSheet(
-            "background-color: #3a4a42; border-radius: 12px; "
-            "color: #7f9688; font-size: 12px; font-weight: 600;"
-        )
-        layout.addWidget(self.circle_label)
+    def set_current(self, current, names=None):
+        for i, d in enumerate(self._dots):
+            if i == current:
+                color, size = "#7bcf93", 20
+            elif i < current:
+                color, size = "#3e5f4a", 13
+            else:
+                color, size = "#3a4a42", 13
+            d.setStyleSheet(
+                f"color: {color}; font-size: {size}px; background: transparent;"
+            )
+            if names and i < len(names):
+                d.setToolTip(names[i])
 
-        # Texto del paso
-        self.text_label = QLabel()
-        self.text_label.setObjectName("stepLabel")
-        self.text_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
-        layout.addWidget(self.text_label)
 
-        self._update_appearance()
+class AnimatedStack(QStackedWidget):
+    # Pila de paginas con transicion de deslizamiento + fundido (estilo
+    # K-Hello): la pagina nueva entra desde la derecha al avanzar y desde
+    # la izquierda al retroceder.
+    DURATION = 340
+    SHIFT = 56
 
-    def set_state(self, state):
-        self.state = state
-        self._update_appearance()
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._group = None
+        self._page = None
 
-    def _update_appearance(self):
-        if self.state == "active":
-            self.circle_label.setText(str(self.number))
-            self.circle_label.setStyleSheet(
-                "background-color: #6fa67a; border-radius: 12px; "
-                "color: #ffffff; font-size: 12px; font-weight: 700;"
-            )
-            self.text_label.setObjectName("stepLabelActive")
-            self.text_label.setStyleSheet(
-                "color: #e6f1ea; font-size: 13px; font-weight: 600; "
-                "background-color: transparent;"
-            )
-        elif self.state == "done":
-            self.circle_label.setText("\u2713")
-            self.circle_label.setStyleSheet(
-                "background-color: #3e5f4a; border-radius: 12px; "
-                "color: #7bcf93; font-size: 13px; font-weight: 700;"
-            )
-            self.text_label.setObjectName("stepLabelDone")
-            self.text_label.setStyleSheet(
-                "color: #6fa67a; font-size: 13px; font-weight: 500; "
-                "background-color: transparent;"
-            )
-        else:
-            self.circle_label.setText(str(self.number))
-            self.circle_label.setStyleSheet(
-                "background-color: #3a4a42; border-radius: 12px; "
-                "color: #7f9688; font-size: 12px; font-weight: 600;"
-            )
-            self.text_label.setObjectName("stepLabel")
-            self.text_label.setStyleSheet(
-                "color: #7f9688; font-size: 13px; font-weight: 400; "
-                "background-color: transparent;"
-            )
+    def setCurrentIndex(self, index):
+        cur = self.currentIndex()
+        if index == cur or not self.isVisible() or self.count() == 0:
+            super().setCurrentIndex(index)
+            return
+        self._finish()
+        direction = 1 if index > cur else -1
+        super().setCurrentIndex(index)
+        page = self.currentWidget()
+        end = QPoint(page.pos())
+        fx = QGraphicsOpacityEffect(page)
+        fx.setOpacity(0.0)
+        page.setGraphicsEffect(fx)
+        group = QParallelAnimationGroup(self)
+        fade = QPropertyAnimation(fx, b"opacity", group)
+        fade.setDuration(self.DURATION)
+        fade.setStartValue(0.0)
+        fade.setEndValue(1.0)
+        fade.setEasingCurve(QEasingCurve.OutCubic)
+        slide = QPropertyAnimation(page, b"pos", group)
+        slide.setDuration(self.DURATION)
+        slide.setStartValue(QPoint(end.x() + self.SHIFT * direction, end.y()))
+        slide.setEndValue(end)
+        slide.setEasingCurve(QEasingCurve.OutCubic)
+        group.addAnimation(fade)
+        group.addAnimation(slide)
+        self._page, self._end, self._group = page, end, group
+        group.finished.connect(self._finish)
+        group.start()
 
-    def translate(self, texts):
-        self.text_label.setText(texts.get(self.text_key, self.text_key))
+    def _finish(self):
+        group, page = self._group, self._page
+        self._group = self._page = None
+        if group is not None:
+            group.stop()
+            group.deleteLater()
+        if page is not None:
+            page.setGraphicsEffect(None)
+            page.move(self._end)
+
+    def resizeEvent(self, event):
+        self._finish()
+        super().resizeEvent(event)
 
 
 class InstallWin(QWidget):
-    def __init__(self, images_dir=None, demo=False):
+    def __init__(self, images_dir=None, demo=False, intro=True):
         super().__init__()
         self._images_dir = images_dir
+        self._use_intro = intro
+        self._result = None
+        self._intro = None
+        self._intro_started = False
         self.demo = demo
         self.translator = QTranslator()
         self.has_net = True
@@ -107,8 +161,12 @@ class InstallWin(QWidget):
         self.translate_ui()
 
     def setup_ui(self):
-        self.setMinimumSize(1030, 620)
-        self.resize(1180, 720)
+        scr = QApplication.primaryScreen()
+        geo = scr.availableGeometry() if scr else None
+        max_w = geo.width() if geo else 1000
+        max_h = geo.height() if geo else 720
+        self.setMinimumSize(min(820, max_w), min(620, max_h))
+        self.resize(min(1000, int(max_w * 0.96)), min(720, int(max_h * 0.94)))
 
         # --- DETECCION DE HARDWARE ---
         self.system_data = {
@@ -124,12 +182,15 @@ class InstallWin(QWidget):
         # --- Crear paginas ---
         self.pag_bienvenida = WelcomePage(self.system_data, images_dir=self._images_dir)
         self.pag_bienvenida.languageChanged.connect(self.set_language)
+        self.pag_bienvenida.aboutRequested.connect(self.show_about)
+        QShortcut(QKeySequence("F1"), self, activated=self.show_about)
 
         self.pag_idiomas = LanguagePage(self.system_data)
         self.pag_mirrors = MirrorsPage(self.system_data)
         self.pag_usuarios = UsersPage()
         self.pag_usuarios.set_autologin_support(self.system_data["display_manager"])
         self.pag_discos = DisksPage(self.system_data, demo=self.demo)
+        self.pag_resumen = ReviewPage()
         self.pag_instalacion = InstallationPage(demo=self.demo)
         self.pag_error = InstallationErrorPage(self)
         self.pag_finalizacion = CompletionPage(images_dir=self._images_dir)
@@ -141,6 +202,7 @@ class InstallWin(QWidget):
             ("mirrors", self.tr("Canal de software")),
             ("users", self.tr("Usuario")),
             ("disks", self.tr("Dónde instalar CuerdOS")),
+            ("review", self.tr("Resumen")),
             ("install", self.tr("Instalación")),
             ("completion", self.tr("Finalización")),
         ]
@@ -148,48 +210,10 @@ class InstallWin(QWidget):
             # Sin internet: quitar mirrors
             self.steps = [s for s in self.steps if s[0] != "mirrors"]
 
-        # --- Layout principal horizontal: sidebar + central ---
+        # --- Layout principal: area central + pie (sin barra lateral) ---
         root_layout = QHBoxLayout(self)
         root_layout.setContentsMargins(0, 0, 0, 0)
         root_layout.setSpacing(0)
-
-        # ===== SIDEBAR =====
-        self.sidebar = QWidget()
-        self.sidebar.setObjectName("sidebar")
-        self.sidebar.setFixedWidth(238)
-        sidebar_layout = QVBoxLayout(self.sidebar)
-        sidebar_layout.setContentsMargins(0, 28, 0, 24)
-        sidebar_layout.setSpacing(6)
-
-        # Logo en sidebar
-        sidebar_logo = QLabel()
-        sidebar_logo.setObjectName("sidebarLogo")
-        sidebar_logo.setAlignment(Qt.AlignCenter)
-        logo_path = os.path.join(self._images_dir, "identity.png") if self._images_dir else "images/identity.png"
-        logo_pixmap = QPixmap(logo_path)
-        if not logo_pixmap.isNull():
-            sidebar_logo.setPixmap(
-                logo_pixmap.scaled(122, 58, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-            )
-        sidebar_layout.addWidget(sidebar_logo)
-        sidebar_layout.addSpacing(24)
-
-        # Stepper items
-        self.step_indicators = []
-        for i, (key, label) in enumerate(self.steps):
-            indicator = StepIndicator(i + 1, key)
-            indicator.translate({key: label})
-            self.step_indicators.append(indicator)
-            sidebar_layout.addWidget(indicator)
-
-        sidebar_layout.addStretch()
-
-        self.btn_about = QPushButton()
-        self.btn_about.setObjectName("sidebarAboutButton")
-        self.btn_about.clicked.connect(lambda: AboutDialog(self).exec())
-        sidebar_layout.addWidget(self.btn_about)
-
-        root_layout.addWidget(self.sidebar)
 
         # ===== CENTRAL AREA (stack + footer) =====
         central_layout = QVBoxLayout()
@@ -197,7 +221,7 @@ class InstallWin(QWidget):
         central_layout.setSpacing(0)
 
         # Stack de paginas
-        self.stack = QStackedWidget()
+        self.stack = AnimatedStack()
 
         # Anadir paginas al stack en orden
         self.stack.addWidget(self.pag_bienvenida)
@@ -206,6 +230,7 @@ class InstallWin(QWidget):
             self.stack.addWidget(self.pag_mirrors)
         self.stack.addWidget(self.pag_usuarios)
         self.stack.addWidget(self.pag_discos)
+        self.stack.addWidget(self.pag_resumen)
         self.stack.addWidget(self.pag_instalacion)
         self.stack.addWidget(self.pag_finalizacion)
         self.stack.addWidget(self.pag_error)
@@ -213,9 +238,9 @@ class InstallWin(QWidget):
         central_layout.addWidget(self.stack, 1)
 
         # ===== FOOTER BAR =====
-        self.footer_bar = QWidget()
+        self.footer_bar = _CenteredFooter()
         self.footer_bar.setObjectName("footerBar")
-        self.footer_bar.setFixedHeight(68)
+        self.footer_bar.setFixedHeight(styles.scale(68, 48))
         footer_layout = QHBoxLayout(self.footer_bar)
         footer_layout.setContentsMargins(28, 0, 28, 0)
 
@@ -223,27 +248,15 @@ class InstallWin(QWidget):
         self.btn_atras.setObjectName("backButton")
         self.btn_atras.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
 
-        self.btn_toggle_log = QPushButton()
-        self.btn_toggle_log.setObjectName("actionButton")
-        self.btn_toggle_log.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-        self.btn_toggle_log.clicked.connect(self._on_toggle_log_clicked)
-        self.btn_toggle_log.hide()
-
-        center_wrap = QWidget()
-        center_wrap.setObjectName("footerCenterWrap")
-        center_layout = QHBoxLayout(center_wrap)
-        center_layout.setContentsMargins(0, 0, 0, 0)
-        center_layout.setSpacing(16)
-        center_layout.addStretch()
-        center_wrap.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        self.step_dots = StepDots(len(self.steps))
+        self.footer_bar.set_center(self.step_dots)
 
         self.btn_siguiente = QPushButton()
         self.btn_siguiente.setObjectName("nextButton")
         self.btn_siguiente.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
 
         footer_layout.addWidget(self.btn_atras)
-        footer_layout.addWidget(self.btn_toggle_log)
-        footer_layout.addWidget(center_wrap)
+        footer_layout.addStretch()
         footer_layout.addWidget(self.btn_siguiente)
 
         central_layout.addWidget(self.footer_bar)
@@ -258,8 +271,6 @@ class InstallWin(QWidget):
         self.pag_instalacion.finished_success.connect(self._on_installation_success)
         self.pag_instalacion.finished_error.connect(self._on_installation_error)
 
-        # Boton "Mostrar/Ocultar log": solo visible en la pagina de instalacion
-        self.pag_instalacion.log_state_changed.connect(self._sync_log_button_text)
         self.stack.currentChanged.connect(self._on_stack_page_changed)
 
         # Estado inicial
@@ -269,6 +280,46 @@ class InstallWin(QWidget):
         # Cargar idioma por defecto
         self.set_language("en_US")
 
+        # Intro de entrada: cubre la ventana y revela la bienvenida.
+        self.pag_bienvenida.prepare_entrance()
+        if self._use_intro:
+            logo = os.path.join(self._images_dir, "logo.svg") if self._images_dir else "images/logo.svg"
+            self._intro = EntryIntro(self, logo_path=logo,
+                                     logo_rect_fn=self._welcome_logo_rect)
+            self._intro.revealing.connect(self.pag_bienvenida.play_entrance)
+            self._intro.finished.connect(self._on_intro_finished)
+
+    def _welcome_logo_rect(self):
+        from PySide6.QtCore import QRectF
+        lbl = self.pag_bienvenida._logo
+        pm = lbl.pixmap()
+        if pm is None or pm.isNull():
+            return None
+        size = pm.deviceIndependentSize()
+        tl = lbl.mapTo(self, QPoint(0, 0))
+        return QRectF(tl.x() + (lbl.width() - size.width()) / 2.0,
+                      tl.y() + (lbl.height() - size.height()) / 2.0,
+                      size.width(), size.height())
+
+    def show_about(self):
+        AboutDialog(self).exec()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if self._intro_started:
+            return
+        self._intro_started = True
+        if self._intro is not None:
+            self._intro.start()
+        else:
+            self.pag_bienvenida.play_entrance()
+
+    def _on_intro_finished(self):
+        if self._intro is not None:
+            self._intro.deleteLater()
+            self._intro = None
+        self.setFocus()
+
     def translate_ui(self):
         title = self.tr("Instalador Kron")
         if self.demo:
@@ -276,74 +327,33 @@ class InstallWin(QWidget):
         self.setWindowTitle(title)
         self.btn_atras.setText(self.tr("Atrás"))
         self.btn_siguiente.setText(self.tr("Siguiente"))
-        self.btn_about.setText(self.tr("Acerca de"))
-        self._sync_log_button_text(self.pag_instalacion._showing_log)
         self._translate_stepper()
 
-    def _translate_stepper(self):
+    def _step_names(self):
         texts = {
             "welcome": self.tr("Bienvenida"),
             "language": self.tr("Configuración regional"),
             "mirrors": self.tr("Canal de software"),
             "users": self.tr("Usuario"),
             "disks": self.tr("Dónde instalar CuerdOS"),
+            "review": self.tr("Resumen"),
             "install": self.tr("Instalación"),
             "completion": self.tr("Finalización"),
         }
-        for ind in self.step_indicators:
-            ind.translate(texts)
+        return [texts[k] for k, _ in self.steps]
+
+    def _translate_stepper(self):
+        self.step_dots.set_current(self.stack.currentIndex(), self._step_names())
 
     def _update_stepper(self):
-        idx = self.stack.currentIndex()
-        for i, ind in enumerate(self.step_indicators):
-            if i < idx:
-                ind.set_state("done")
-            elif i == idx:
-                ind.set_state("active")
-            else:
-                ind.set_state("pending")
-
+        self.step_dots.set_current(self.stack.currentIndex(), self._step_names())
 
     def _on_stack_page_changed(self, index):
         is_install_page = isinstance(self.stack.widget(index), InstallationPage)
         is_completion_page = isinstance(self.stack.widget(index), CompletionPage)
         is_error_page = isinstance(self.stack.widget(index), InstallationErrorPage)
-        self.btn_toggle_log.setVisible(is_install_page)
-        self.footer_bar.setVisible(not is_error_page)
-        if is_install_page:
-            self._sync_log_button_text(self.pag_instalacion._showing_log)
-
-    def _sync_log_button_text(self, showing_log):
-        self.btn_toggle_log.setText(
-            self.tr("Ocultar log") if showing_log else self.tr("Mostrar log")
-        )
-
-    def _on_toggle_log_clicked(self):
-        self.pag_instalacion.toggle_log()
-
-    def _confirmar_formateo(self, config):
-        """Muestra qué se va a formatear y pide confirmación (por defecto: No)."""
-        a_formatear = [
-            f"  {p['dev']}  →  {p['point']}  ({p['fs']})"
-            for p in config.get("PARTITIONS", [])
-            if p.get("format") == "1"
-        ]
-        if not a_formatear:
-            return True
-        texto = self.tr(
-            "Se van a FORMATEAR las siguientes particiones y se perderán sus datos:"
-        ) + "\n\n" + "\n".join(a_formatear)
-        if config.get("LUKS") == "1":
-            texto += "\n\n" + self.tr("La partición raíz se cifrará con LUKS2.")
-        texto += "\n\n" + self.tr("¿Continuar con la instalación?")
-        reply = QMessageBox.warning(
-            self,
-            self.tr("Confirmar instalación"),
-            texto,
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No,
-        )
-        return reply == QMessageBox.Yes
+        # La página de instalación trae su propia barra inferior
+        self.footer_bar.setVisible(not (is_install_page or is_error_page))
 
     # --- Boton 'Siguiente' ---
     def ir_siguiente(self):
@@ -351,16 +361,10 @@ class InstallWin(QWidget):
         curr_widget = self.stack.currentWidget()
 
         if isinstance(curr_widget, UsersPage):
-            if not curr_widget.validate_passwords():
+            if not curr_widget.validate_passwords() or not curr_widget.confirm_weak_passwords():
                 return
 
         if isinstance(curr_widget, DisksPage):
-            if not getattr(self, "_confirm_install", False):
-                self._confirm_install = True
-                self.btn_siguiente.setText(self.tr("Pulsa otra vez para instalar"))
-                return
-            self._confirm_install = False
-
             collector = InstallerConfigCollector(
                 parent=self,
                 paginas={
@@ -372,15 +376,19 @@ class InstallWin(QWidget):
                 system_data=self.system_data
             )
             config = collector.collect_data()
-
-            if config and not self.demo and not self._confirmar_formateo(config):
-                return
-
             if config:
-                self.stack.setCurrentIndex(index + 1)
+                self.pag_resumen.show_config(config)
+                self.stack.setCurrentWidget(self.pag_resumen)
                 self.actualizar_botones()
                 self._update_stepper()
-                self.pag_instalacion.iniciar_instalacion(config)
+            return
+
+        if isinstance(curr_widget, ReviewPage):
+            config = curr_widget.config
+            self.stack.setCurrentWidget(self.pag_instalacion)
+            self.actualizar_botones()
+            self._update_stepper()
+            self.pag_instalacion.iniciar_instalacion(config)
             return
 
         if isinstance(curr_widget, CompletionPage):
@@ -413,11 +421,11 @@ class InstallWin(QWidget):
         # Primera pagina: ocultar boton atras
         self.btn_atras.setVisible(index != 0)
 
-        if isinstance(self.stack.currentWidget(), DisksPage):
+        if isinstance(self.stack.currentWidget(), ReviewPage):
             self.btn_siguiente.setText(self.tr("Instalar"))
             self.btn_siguiente.setObjectName("installButton")
             self.btn_siguiente.setStyle(self.btn_siguiente.style())
-            self._confirm_install = False
+            self.btn_siguiente.setVisible(True)
         elif isinstance(self.stack.currentWidget(), InstallationPage):
             self.btn_siguiente.setText(self.tr("Reiniciar"))
             self.btn_siguiente.setObjectName("rebootButton")
@@ -439,7 +447,39 @@ class InstallWin(QWidget):
             self.btn_siguiente.setStyle(self.btn_siguiente.style())
 
 
+    def _plane_path(self):
+        return os.path.join(self._images_dir, "plane.svg") if self._images_dir else "images/plane.svg"
+
+    def _play_result(self, ok, on_reveal, message=""):
+        # Anima el cierre (avion verde que despega / avion rojo con opciones de log).
+        # Con --no-intro se omite y se navega directamente.
+        if not self._use_intro or not os.path.isfile(self._plane_path()):
+            on_reveal()
+            return
+        if self._result is not None:
+            self._result.deleteLater()
+        ov = ResultOverlay(
+            self, ok, plane_path=self._plane_path(),
+            title=self.tr("Algo falló"),
+            subtitle=message.strip().splitlines()[0] if message and message.strip() else "")
+        ov.revealing.connect(on_reveal)
+        ov.finished.connect(self._on_result_finished)
+        if not ok:
+            ov.open_log.connect(self.pag_error.open_log)
+            ov.export_log.connect(self.pag_error.export_log)
+        self._result = ov
+        ov.start()
+
+    def _on_result_finished(self):
+        if self._result is not None:
+            self._result.deleteLater()
+            self._result = None
+        self.setFocus()
+
     def _on_installation_success(self):
+        self._play_result(True, self._show_completion)
+
+    def _show_completion(self):
         # Navega a la página de finalización cuando la instalación termina.
         index = self.stack.indexOf(self.pag_finalizacion)
         self.stack.setCurrentIndex(index)
@@ -447,8 +487,12 @@ class InstallWin(QWidget):
         self._update_stepper()
 
     def _on_installation_error(self, message):
-        # Muestra el detalle del fallo y conserva el log para el usuario.
+        # Prepara el detalle del fallo (y el log) antes de animar: las opciones
+        # del overlay actuan sobre la pagina de error.
         self.pag_error.set_error(message, "/tmp/installation.log")
+        self._play_result(False, self._show_error, message)
+
+    def _show_error(self):
         self.stack.setCurrentWidget(self.pag_error)
         self.actualizar_botones()
         self._update_stepper()
@@ -465,6 +509,7 @@ class InstallWin(QWidget):
         self.pag_mirrors.translate_ui()
         self.pag_usuarios.translate_ui()
         self.pag_discos.translate_ui()
+        self.pag_resumen.translate_ui()
         self.pag_instalacion.translate_ui()
         self.pag_error.translate_ui()
         self.pag_finalizacion.translate_ui()

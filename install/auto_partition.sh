@@ -76,4 +76,11 @@ fi
 partprobe "$DISK" || true
 udevadm settle || true
 
+# Borrar firmas antiguas (btrfs, LUKS, swap...) que pudieran quedar dentro de
+# las nuevas particiones, para que no se detecten como sistemas ya existentes.
+for part in $(lsblk -lnpo NAME,TYPE "$DISK" | awk '$2=="part" {print $1}'); do
+    wipefs -a "$part" >/dev/null 2>&1 || true
+done
+udevadm settle || true
+
 echo "Particionado automático completado en $DISK"

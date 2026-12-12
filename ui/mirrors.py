@@ -2,6 +2,7 @@ from PySide6.QtWidgets import (
     QWidget, QLabel, QVBoxLayout, QComboBox, QCheckBox,
     QFrame, QSizePolicy
 )
+from ui import styles
 from ui.title_widget import make_page_title
 
 
@@ -13,7 +14,7 @@ class MirrorsPage(QWidget):
 
     def setup_ui(self, sys_data):
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(32, 24, 32, 12)
+        main_layout.setContentsMargins(*styles.margins(32, 24, 32, 12))
         main_layout.setSpacing(0)
 
         # Titulo de pagina

@@ -1,6 +1,50 @@
 import os
+import re
 
-def global_stylesheet(assets_dir=None):
+# Factor de densidad global (1.0 = normal; < 1.0 = compacto para pantallas pequenas)
+DENSITY = 1.0
+
+
+def set_density(factor):
+    global DENSITY
+    DENSITY = max(0.7, min(1.0, float(factor)))
+
+
+def scale(n, minimum=1):
+    return max(minimum, int(round(n * DENSITY)))
+
+
+def margins(l, t, r, b):
+    return scale(l, 8), scale(t, 6), scale(r, 8), scale(b, 4)
+
+
+def auto_density(height):
+    """Densidad segun la altura util de la pantalla (px logicos)."""
+    if height >= 950:
+        return 1.0
+    if height >= 820:
+        return 0.92
+    if height >= 740:
+        return 0.85
+    return 0.78
+
+
+def _scale_sheet(sheet, factor):
+    if factor >= 0.999:
+        return sheet
+    props = re.compile(r"^(\s*)(font-size|min-height|padding|margin)(\s*:\s*)([^;]+);", re.M)
+
+    def px(m):
+        v = max(1, int(round(int(m.group(1)) * factor)))
+        return f"{v}px"
+
+    def fix(m):
+        value = re.sub(r"(\d+)px", px, m.group(4))
+        return f"{m.group(1)}{m.group(2)}{m.group(3)}{value};"
+    return props.sub(fix, sheet)
+
+
+def global_stylesheet(assets_dir=None, density=None):
     """Retorna el stylesheet global.
 
     Si *assets_dir* se proporciona (ruta absoluta al directorio ui/assets),
@@ -16,7 +60,6 @@ def global_stylesheet(assets_dir=None):
     QWidget {
         background-color: #1f2421;
         color: #e6f1ea;
-        font-family: "Noto Sans", sans-serif;
     }
 
     /* ============================
@@ -104,6 +147,13 @@ def global_stylesheet(assets_dir=None):
         padding: 10px 14px;
     }
 
+    QLabel#welcomeTitle {
+        color: #ffffff;
+        font-size: 22px;
+        font-weight: 300;
+        background-color: transparent;
+    }
+
     QLabel#netCardLabel {
         color: #ffffff;
         font-size: 14px;
@@ -111,52 +161,79 @@ def global_stylesheet(assets_dir=None):
     }
 
     /* ============================
-       SIDEBAR STEPPER
+       BOTON ACERCA DE (pie)
        ============================ */
-    QWidget#sidebar {
-        background-color: #181d1a;
-        border-right: 1px solid #2a312d;
+    QPushButton#aboutIconButton {
+        background-color: transparent;
+        border: none;
+        border-radius: 18px;
+        padding: 0px;
     }
 
-    QLabel#stepLabel {
-        color: #7f9688;
-        font-size: 13px;
-        font-weight: 400;
+    QPushButton#aboutIconButton:hover {
+        background-color: #2a312d;
+    }
+
+    /* ============================
+       PANTALLAS FINALES
+       ============================ */
+    QLabel#hintLabel {
+        font-size: 12px;
+        color: #9fb7a7;
+    }
+
+    QWidget#transparentBox {
         background-color: transparent;
     }
 
-    QLabel#stepLabelActive {
-        color: #e6f1ea;
+    QFrame#infoTile {
+        background-color: #252b28;
+        border: 1px solid #3a4a42;
+        border-radius: 10px;
+    }
+
+    QLabel#tileIcon {
+        background-color: #1f2a24;
+        border: 1px solid #3f6b50;
+        border-radius: 20px;
+    }
+
+    QLabel#tileTitle {
         font-size: 13px;
         font-weight: 600;
-        background-color: transparent;
+        color: #dff5e4;
     }
 
-    QLabel#stepLabelDone {
-        color: #6fa67a;
-        font-size: 13px;
-        font-weight: 500;
-        background-color: transparent;
-    }
-
-    QLabel#sidebarLogo {
-        background-color: transparent;
-    }
-
-    QPushButton#sidebarAboutButton {
-        background-color: transparent;
-        border: 1px solid #3a4a42;
-        border-radius: 6px;
-        color: #7f9688;
-        font-size: 11px;
-        padding: 5px 8px;
-        margin: 0px 16px 4px 16px;
-    }
-
-    QPushButton#sidebarAboutButton:hover {
-        background-color: #2a312d;
+    QLabel#tileText {
+        font-size: 12px;
         color: #9fb7a7;
-        border: 1px solid #4a5a50;
+    }
+
+    QLabel#errorTitle {
+        font-size: 17px;
+        font-weight: 600;
+        color: #ffd0d0;
+    }
+
+    QLabel#panelHeader {
+        font-size: 13px;
+        font-weight: 600;
+        color: #dff5e4;
+    }
+
+    QLabel#panelPath {
+        font-size: 11px;
+        color: #7f9688;
+    }
+
+    QPlainTextEdit#errorLog {
+        background-color: #0d0f0e;
+        color: #8cc997;
+        border: 1px solid #3a4a42;
+        border-radius: 8px;
+        font-family: "Noto Sans Mono", monospace;
+        font-size: 12px;
+        padding: 8px;
     }
 
     /* ============================
@@ -336,6 +413,80 @@ def global_stylesheet(assets_dir=None):
         border: 1px solid #2a312d;
     }
 
+    /* Botones de iconos del editor de particiones */
+    QToolButton#iconButton {
+        background-color: #2a312d;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 6px;
+        min-width: 22px;
+        min-height: 22px;
+        color: #d7efe0;
+    }
+
+    QToolButton#iconButton:hover {
+        background-color: #323b36;
+        border: 1px solid #6fa67a;
+    }
+
+    QToolButton#iconButton:pressed {
+        background-color: #26302a;
+    }
+
+    QToolButton#iconButton:disabled {
+        background-color: #1f2421;
+        border: 1px solid #2a312d;
+    }
+
+    QToolButton#iconButton::menu-indicator {
+        image: none;
+    }
+
+    QMenu {
+        background-color: #2a312d;
+        border: 1px solid #3a4a42;
+        border-radius: 8px;
+        padding: 6px;
+        color: #e6f1ea;
+    }
+
+    QMenu::item {
+        padding: 8px 18px 8px 12px;
+        border-radius: 6px;
+    }
+
+    QMenu::item:selected {
+        background-color: #3e5f4a;
+        color: #ffffff;
+    }
+
+    /* Selector de modo de instalación (rápida / manual) */
+    QPushButton#modeButton {
+        background-color: #2a312d;
+        border: 1px solid #3a4a42;
+        border-radius: 8px;
+        padding: 10px 16px;
+        color: #d7efe0;
+        font-weight: 500;
+        min-height: 20px;
+    }
+
+    QPushButton#modeButton:hover {
+        border: 1px solid #6fa67a;
+    }
+
+    QPushButton#modeButton:checked {
+        background-color: #6fa67a;
+        border: 1px solid #6fa67a;
+        color: #ffffff;
+        font-weight: 600;
+    }
+
+    QLabel#warnLabel {
+        color: #e0b862;
+        background-color: transparent;
+    }
+
     /* Boton Autoparticionado (estilo warning/destacado) */
     QPushButton#warnButton {
         background-color: #6fa67a;
@@ -467,6 +618,81 @@ def global_stylesheet(assets_dir=None):
     }
 
     /* ============================
+       SPIN BOX (editor de particiones)
+       ============================ */
+    QSpinBox {
+        background-color: #2a312d;
+        border: 1px solid #3a4a42;
+        border-radius: 6px;
+        padding: 8px 12px;
+        color: #e6f1ea;
+        selection-background-color: #3e5f4a;
+        font-size: 14px;
+        min-height: 20px;
+    }
+
+    QSpinBox:hover {
+        border: 1px solid #4a5a50;
+    }
+
+    QSpinBox:focus {
+        border: 1px solid #6fa67a;
+    }
+
+    QSpinBox:disabled {
+        background-color: #1f2421;
+        color: #4a5a50;
+        border: 1px solid #2a312d;
+    }
+
+    QSpinBox::up-button, QSpinBox::down-button {
+        subcontrol-origin: border;
+        width: 26px;
+        background-color: #323b36;
+        border: none;
+        border-left: 1px solid #3a4a42;
+    }
+
+    QSpinBox::up-button {
+        subcontrol-position: top right;
+        border-top-right-radius: 6px;
+        border-bottom: 1px solid #3a4a42;
+    }
+
+    QSpinBox::down-button {
+        subcontrol-position: bottom right;
+        border-bottom-right-radius: 6px;
+    }
+
+    QSpinBox::up-button:hover, QSpinBox::down-button:hover {
+        background-color: #3e5f4a;
+    }
+
+    QSpinBox::up-button:pressed, QSpinBox::down-button:pressed {
+        background-color: #2b4a38;
+    }
+
+    QSpinBox::up-arrow {
+        width: 14px;
+        height: 14px;
+        image: url(_ARROW_UP_PLACEHOLDER_);
+    }
+
+    QSpinBox::down-arrow {
+        width: 14px;
+        height: 14px;
+        image: url(_ARROW_URL_PLACEHOLDER_);
+    }
+
+    QSpinBox::up-arrow:hover {
+        image: url(_ARROW_UP_HOVER_PLACEHOLDER_);
+    }
+
+    QSpinBox::down-arrow:hover {
+        image: url(_ARROW_DOWN_HOVER_PLACEHOLDER_);
+    }
+
+    /* ============================
        CHECKBOX
        ============================ */
     QCheckBox {
@@ -579,6 +805,23 @@ def global_stylesheet(assets_dir=None):
 
     QTableWidget::item:alternate {
         background-color: #252b28;
+    }
+
+    QTableWidget::indicator {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1px solid #6fa67a;
+        background-color: #2a312d;
+    }
+
+    QTableWidget::indicator:checked {
+        background-color: #6fa67a;
+    }
+
+    QTableWidget::indicator:disabled {
+        border: 1px solid #3a4a42;
+        background-color: #1f2421;
     }
 
     QHeaderView::section {
@@ -713,10 +956,6 @@ def global_stylesheet(assets_dir=None):
         border-top: 1px solid #2a312d;
     }
 
-    QWidget#footerCenterWrap {
-        background-color: transparent;
-    }
-
     QLabel#stepCounter {
         color: #7f9688;
         font-size: 12px;
@@ -736,19 +975,40 @@ def global_stylesheet(assets_dir=None):
 
     QLabel#slideTitle {
         color: #dff5e4;
-        font-size: 20px;
-        font-weight: 600;
+        font-size: 30px;
+        font-weight: 700;
         background-color: transparent;
     }
 
     QLabel#slideBody {
         color: #9fb7a7;
         font-size: 14px;
+        font-weight: 400;
         background-color: transparent;
     }
 
-    QWidget#slidesPage {
+    QLabel#installHeader {
+        color: #dff5e4;
+        font-weight: 600;
+        border-bottom: 1px solid #3a4a42;
+    }
+
+    QLabel#installPercent {
+        color: #9fb7a7;
         background-color: transparent;
+    }
+
+    QProgressBar#installProgress {
+        background-color: #323b36;
+        border: none;
+        border-radius: 2px;
+        min-height: 4px;
+        max-height: 4px;
+    }
+
+    QProgressBar#installProgress::chunk {
+        background-color: #6fa67a;
+        border-radius: 2px;
     }
 
     QPlainTextEdit#installTerminal, QTextEdit#installTerminal {
@@ -759,16 +1019,6 @@ def global_stylesheet(assets_dir=None):
         font-family: "Noto Sans Mono", monospace;
         font-size: 12px;
         padding: 12px;
-    }
-
-    QWidget#slideNavBar {
-        background-color: #252b28;
-        border-top: 1px solid #3a4a42;
-        border-radius: 0 0 12px 12px;
-    }
-
-    QLabel#slideDot {
-        background-color: transparent;
     }
 
     QPushButton#slideNavButton {
@@ -790,5 +1040,122 @@ def global_stylesheet(assets_dir=None):
     QPushButton#slideNavButton:pressed {
         background-color: #26302a;
     }
-    """.replace("_ARROW_URL_PLACEHOLDER_", _arrow_url)
-    return _sheet
+
+    /* ============================
+       PAGINA DE RESUMEN
+       ============================ */
+    QScrollArea#reviewScroll, QWidget#reviewContent {
+        background-color: #1f2421;
+    }
+
+    QFrame#reviewHero {
+        background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                          stop:0 #2f5a40, stop:1 #243a2e);
+        border: 1px solid #4c8a63;
+        border-radius: 14px;
+    }
+
+    QLabel#reviewHeroIcon {
+        background-color: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(223, 245, 228, 0.25);
+        border-radius: 26px;
+    }
+
+    QLabel#reviewHeroCaption {
+        font-size: 11px;
+        font-weight: 600;
+        color: #a9d9b8;
+        background: transparent;
+    }
+
+    QLabel#reviewHeroTitle {
+        font-size: 22px;
+        font-weight: 600;
+        color: #ffffff;
+        background: transparent;
+    }
+
+    QLabel#reviewHeroSub {
+        font-size: 13px;
+        color: #cfe9d7;
+        background: transparent;
+    }
+
+    QFrame#reviewCard {
+        background-color: #2a312d;
+        border: 1px solid #3a4a42;
+        border-radius: 12px;
+    }
+
+    QLabel#reviewCardIcon {
+        background-color: #1f2a24;
+        border: 1px solid #3f6b50;
+        border-radius: 16px;
+    }
+
+    QLabel#reviewCardTitle {
+        font-size: 14px;
+        font-weight: 600;
+        color: #dff5e4;
+    }
+
+    QFrame#reviewSep {
+        background-color: #38443d;
+        border: none;
+    }
+
+    QLabel#reviewKey {
+        font-size: 13px;
+        color: #9fb7a7;
+    }
+
+    QLabel#reviewValue {
+        font-size: 13px;
+        font-weight: 600;
+        color: #f1faf4;
+    }
+
+    QLabel#reviewChange {
+        font-size: 13px;
+        color: #e6f1ea;
+    }
+
+    QLabel#chipOn {
+        background-color: #2f5a40;
+        color: #b9f0c9;
+        border: 1px solid #4c8a63;
+        border-radius: 10px;
+        padding: 2px 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    QLabel#chipOff {
+        background-color: #232a26;
+        color: #8a9f92;
+        border: 1px solid #3a4a42;
+        border-radius: 10px;
+        padding: 2px 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    QFrame#reviewNote {
+        background-color: #22302a;
+        border: 1px solid #3f6b50;
+        border-radius: 10px;
+    }
+
+    QLabel#reviewNoteText {
+        font-size: 13px;
+        font-weight: 600;
+        color: #dff5e4;
+    }
+    """
+    _dir = assets_dir or "ui/assets"
+    _sheet = (_sheet
+              .replace("_ARROW_UP_HOVER_PLACEHOLDER_", os.path.join(_dir, "arrow-up-hover.svg"))
+              .replace("_ARROW_DOWN_HOVER_PLACEHOLDER_", os.path.join(_dir, "arrow-down-hover.svg"))
+              .replace("_ARROW_UP_PLACEHOLDER_", os.path.join(_dir, "arrow-up.svg"))
+              .replace("_ARROW_URL_PLACEHOLDER_", _arrow_url))
+    return _scale_sheet(_sheet, DENSITY if density is None else density)

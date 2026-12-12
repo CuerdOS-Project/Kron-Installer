@@ -1,21 +1,57 @@
-import os
 import re
 import unicodedata
 
 from PySide6.QtWidgets import (
     QWidget, QLabel, QVBoxLayout, QHBoxLayout, QLineEdit, QFrame,
-    QPushButton, QSizePolicy, QFormLayout, QCheckBox
+    QPushButton, QSizePolicy, QFormLayout, QCheckBox, QMessageBox
 )
-from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QIcon
+from PySide6.QtCore import Qt, QSize, QRectF
+from PySide6.QtGui import QColor, QPainter
 
+from ui import icons, styles
 from ui.title_widget import make_page_title
+from utils.password_strength import level as password_level
+
+_LEVEL_COLORS = ("#d46b6b", "#d4956b", "#d6c76b", "#8fbf7a", "#5fd08a")
+_WEAK_MAX_LEVEL = 1
 
 
-# Rutas a los iconos de ojo (crearlos en ui/assets/)
-_ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
-_ICON_EYE_OFF = os.path.join(_ASSETS, "eye-off.svg")   # contrasena oculta
-_ICON_EYE_ON = os.path.join(_ASSETS, "eye-on.svg")     # contrasena visible
+class StrengthMeter(QWidget):
+    """Barra de cuatro tramos con el nivel de la contraseña y su texto."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._level = -1
+        self._bar = QWidget()
+        self._bar.setFixedHeight(6)
+        self._bar.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self._bar.paintEvent = self._paint_bar
+        self._text = QLabel()
+        self._text.setMinimumWidth(styles.scale(90))
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(10)
+        lay.addWidget(self._bar, 1, Qt.AlignVCenter)
+        lay.addWidget(self._text)
+
+    def set_level(self, level, text=""):
+        self._level = level
+        color = _LEVEL_COLORS[level] if level >= 0 else "transparent"
+        self._text.setText(text)
+        self._text.setStyleSheet(f"color:{color}; font-size:{styles.scale(11)}px; font-weight:bold;")
+        self._bar.update()
+
+    def _paint_bar(self, _event):
+        p = QPainter(self._bar)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        segments, gap = 5, 4
+        seg = (self._bar.width() - gap * (segments - 1)) / segments
+        for i in range(segments):
+            lit = i <= self._level
+            p.setBrush(QColor(_LEVEL_COLORS[self._level]) if lit else QColor("#3a4a42"))
+            p.drawRoundedRect(QRectF(i * (seg + gap), 0, seg, self._bar.height()), 3, 3)
+        p.end()
 
 
 class UsersPage(QWidget):
@@ -26,7 +62,7 @@ class UsersPage(QWidget):
 
     def setup_ui(self):
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(32, 24, 32, 12)
+        main_layout.setContentsMargins(*styles.margins(32, 24, 32, 12))
         main_layout.setSpacing(0)
 
         # Titulo de pagina
@@ -109,7 +145,10 @@ class UsersPage(QWidget):
         self.user_pass_confirm.setEchoMode(QLineEdit.Password)
         self.user_pass_confirm.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
+        self.user_strength = StrengthMeter()
+
         pass_form.addRow(self.user_pass_label, user_pass_row)
+        pass_form.addRow("", self.user_strength)
         pass_form.addRow(self.user_pass_confirm_label, self.user_pass_confirm)
 
         self.user_pass_error = QLabel()
@@ -172,7 +211,10 @@ class UsersPage(QWidget):
         self.root_pass_confirm.setEchoMode(QLineEdit.Password)
         self.root_pass_confirm.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
+        self.root_strength = StrengthMeter()
+
         root_form.addRow(self.root_pass_label, root_pass_row)
+        root_form.addRow("", self.root_strength)
         root_form.addRow(self.root_pass_confirm_label, self.root_pass_confirm)
 
         self.root_pass_error = QLabel()
@@ -210,6 +252,8 @@ class UsersPage(QWidget):
         self.root_pass.textChanged.connect(self._validate_root_password)
         self.root_pass_confirm.textChanged.connect(self._validate_root_password)
 
+        self.user_pass.textChanged.connect(self._update_strength)
+        self.root_pass.textChanged.connect(self._update_strength)
         self.user_pass.textChanged.connect(self._sync_root_pass_if_needed)
         self.user_pass_confirm.textChanged.connect(self._sync_root_pass_if_needed)
 
@@ -246,6 +290,48 @@ class UsersPage(QWidget):
         self.chk_same_pass.setText(
             self.tr("Usar la misma contraseña para el usuario root")
         )
+        self._update_strength()
+
+    def _level_text(self, level):
+        return (
+            self.tr("Muy débil"), self.tr("Débil"), self.tr("Aceptable"),
+            self.tr("Fuerte"), self.tr("Muy fuerte"),
+        )[level]
+
+    def _update_strength(self, *_):
+        for edit, meter in ((self.user_pass, self.user_strength),
+                            (self.root_pass, self.root_strength)):
+            if edit.text():
+                lvl = password_level(edit.text())
+                meter.set_level(lvl, self._level_text(lvl))
+            else:
+                meter.set_level(-1)
+
+    def confirm_weak_passwords(self):
+        """Avisa si alguna contraseña es débil; True si se puede continuar."""
+        checks = [(self.user_pass.text(), self.tr("del usuario"))]
+        if not self.chk_same_pass.isChecked() and self.root_pass.text() != self.user_pass.text():
+            checks.append((self.root_pass.text(), self.tr("de root")))
+        for password, who in checks:
+            lvl = password_level(password)
+            if lvl > _WEAK_MAX_LEVEL:
+                continue
+            box = QMessageBox(self)
+            box.setIcon(QMessageBox.Warning)
+            box.setWindowTitle(self.tr("Contraseña débil"))
+            box.setText(
+                self.tr("La contraseña {who} es {level}. Es fácil de adivinar.\n\n"
+                        "¿Desea continuar de todas formas?").format(
+                    who=who, level=self._level_text(lvl).lower())
+            )
+            go = box.addButton(self.tr("Continuar de todas formas"), QMessageBox.AcceptRole)
+            change = box.addButton(self.tr("Cambiar la contraseña"), QMessageBox.RejectRole)
+            box.setDefaultButton(change)
+            box.setEscapeButton(change)
+            box.exec()
+            if box.clickedButton() is not go:
+                return False
+        return True
 
     def _update_login(self, text):
         normalized = unicodedata.normalize("NFKD", text)
@@ -259,9 +345,7 @@ class UsersPage(QWidget):
 
     @staticmethod
     def _set_eye_icon(button, visible):
-        path = _ICON_EYE_ON if visible else _ICON_EYE_OFF
-        if os.path.isfile(path):
-            button.setIcon(QIcon(path))
+        button.setIcon(icons.icon("eye-on" if visible else "eye-off"))
 
     def _toggle_user_pass_visibility(self, checked):
         self.user_pass.setEchoMode(QLineEdit.Normal if checked else QLineEdit.Password)

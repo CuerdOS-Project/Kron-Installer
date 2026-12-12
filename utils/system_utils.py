@@ -202,7 +202,7 @@ class SystemDetector:
 
     @staticmethod
     def has_nvidia():
-        """¿Hay una GPU NVIDIA? (mismo criterio que auto_partition.sh)."""
+        """¿Hay una GPU NVIDIA? (decide el tamaño de la ESP: ver partition_model.esp_mib)."""
         for dev in glob.glob("/sys/bus/pci/devices/*"):
             try:
                 with open(os.path.join(dev, "vendor")) as f:

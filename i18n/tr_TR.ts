@@ -163,27 +163,27 @@ Haz clic en &apos;Reiniciar&apos; para completar el proceso.</source>
 <context>
     <name>DisksPage</name>
     <message>
-        <location filename="../ui/disks.py" line="321"/>
+        <location filename="../ui/disks.py" line="323"/>
         <source>Sistema de archivos:</source>
         <translation>Dosya sistemi:</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="324"/>
+        <location filename="../ui/disks.py" line="326"/>
         <source>Resumen</source>
         <translation>Özet</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="326"/>
+        <location filename="../ui/disks.py" line="328"/>
         <source>Pto. de montaje</source>
         <translation>Bağl. noktası</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="326"/>
+        <location filename="../ui/disks.py" line="328"/>
         <source>Sistema</source>
         <translation>Sistem</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="329"/>
+        <location filename="../ui/disks.py" line="331"/>
         <source>Crea un contenedor cifrado en la partición raíz. Se pedirá la frase al arrancar el equipo.
 
 Todo el sistema (incluido /home) vivirá dentro del contenedor cifrado, sin usar las particiones Home/Swap separadas. El swap lo cubre zram de serie. Recomendación: frase larga (12+ caracteres).</source>
@@ -192,97 +192,97 @@ Todo el sistema (incluido /home) vivirá dentro del contenedor cifrado, sin usar
 Tüm sistem (/home dahil) şifreli kapsayıcının içinde yer alacak; ayrı Home/Swap bölümleri kullanılmayacak. Takas işini yerleşik zram üstlenir. Öneri: uzun parola (12+ karakter).</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="336"/>
+        <location filename="../ui/disks.py" line="338"/>
         <source>Cifrar partición raíz (LUKS2)</source>
         <translation>Kök bölümü şifrele (LUKS2)</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="337"/>
+        <location filename="../ui/disks.py" line="339"/>
         <source>Frase de cifrado:</source>
         <translation>Parola:</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="338"/>
+        <location filename="../ui/disks.py" line="340"/>
         <source>Repetir frase:</source>
         <translation>Parolayı yinele:</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="370"/>
+        <location filename="../ui/disks.py" line="372"/>
         <source>Introduce y confirma la frase de cifrado LUKS.</source>
         <translation>LUKS şifreleme parolasını girin ve onaylayın.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="373"/>
+        <location filename="../ui/disks.py" line="375"/>
         <source>Las frases de cifrado no coinciden.</source>
         <translation>Parolalar eşleşmiyor.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="376"/>
+        <location filename="../ui/disks.py" line="378"/>
         <source>La frase no puede empezar ni terminar con espacios y debe tener al menos 4 caracteres.</source>
         <translation>Parola boşlukla başlayamaz veya bitemez ve en az 4 karakter olmalıdır.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="317"/>
+        <location filename="../ui/disks.py" line="319"/>
         <source>Dónde instalar CuerdOS</source>
         <translation>CuerdOS nereye kurulmalı</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="318"/>
+        <location filename="../ui/disks.py" line="320"/>
         <source>Instalación rápida</source>
         <translation>Hızlı kurulum</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="319"/>
+        <location filename="../ui/disks.py" line="321"/>
         <source>Manual</source>
         <translation>Elle</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="265"/>
+        <location filename="../ui/disks.py" line="266"/>
         <source>Elige el disco y CuerdOS creará automáticamente las particiones (EFI y raíz). Opcionalmente puedes cifrar el sistema con LUKS.</source>
         <translation>Diski seçin; CuerdOS bölümleri (EFI ve kök) otomatik olarak oluşturur. İsterseniz sistemi LUKS ile şifreleyebilirsiniz.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="262"/>
+        <location filename="../ui/disks.py" line="263"/>
         <source>CuerdOS se instalará junto a tu sistema actual, reduciendo una de sus particiones.</source>
         <translation>CuerdOS, mevcut sistemin yanına, bölümlerinden birini küçülterek kurulacak.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="270"/>
+        <location filename="../ui/disks.py" line="271"/>
         <source>Crea, borra y asigna las particiones como prefieras: nada se escribe en el disco hasta que inicies la instalación. También puedes usar el particionado automático o KDE Partition Manager.</source>
         <translation>Bölümleri istediğin gibi oluştur, sil ve ata: kuruluma başlayana kadar diske hiçbir şey yazılmaz. Otomatik bölümlemeyi veya KDE Partition Manager&apos;ı da kullanabilirsin.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="320"/>
+        <location filename="../ui/disks.py" line="322"/>
         <source>Disco donde instalar:</source>
         <translation>Kurulacak disk:</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="340"/>
+        <location filename="../ui/disks.py" line="342"/>
         <source>Equilibrado</source>
         <translation>Dengeli</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="389"/>
+        <location filename="../ui/disks.py" line="391"/>
         <source>(en uso)</source>
         <translation>(kullanımda)</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="288"/>
+        <location filename="../ui/disks.py" line="290"/>
         <source>ATENCIÓN: se borrará TODO el contenido de {disk}. No se modificará nada hasta que inicies la instalación.</source>
         <translation>DİKKAT: {disk} üzerindeki TÜM içerik silinecek. Kurulumu başlatana kadar hiçbir şey değiştirilmeyecek.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="292"/>
+        <location filename="../ui/disks.py" line="294"/>
         <source>No se ha detectado ningún disco libre donde instalar.</source>
         <translation>Kurulum için boş bir disk algılanamadı.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="281"/>
+        <location filename="../ui/disks.py" line="283"/>
         <source>Resto del disco</source>
         <translation>Diskin geri kalanı</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="326"/>
+        <location filename="../ui/disks.py" line="328"/>
         <source>Tamaño</source>
         <translation>Boyut</translation>
     </message>
@@ -461,24 +461,20 @@ Tüm sistem (/home dahil) şifreli kapsayıcının içinde yer alacak; ayrı Hom
 <context>
     <name>InstallWorker</name>
     <message>
-        <location filename="../install/install_thread.py" line="229"/>
         <source>Error al escribir la configuración: {e}</source>
-        <translation>Yapılandırma yazılırken hata: {e}</translation>
+        <translation type="vanished">Yapılandırma yazılırken hata: {e}</translation>
     </message>
     <message>
-        <location filename="../install/install_thread.py" line="243"/>
         <source>Error al escribir el plan de particionado: {e}</source>
-        <translation>Bölümleme planı yazılırken hata oluştu: {e}</translation>
+        <translation type="vanished">Bölümleme planı yazılırken hata oluştu: {e}</translation>
     </message>
     <message>
-        <location filename="../install/install_thread.py" line="302"/>
         <source>El instalador ha fallado. Mire en /tmp/installation.log.</source>
-        <translation>Yükleyici başarısız oldu. /tmp/installation.log dosyasına bakın.</translation>
+        <translation type="vanished">Yükleyici başarısız oldu. /tmp/installation.log dosyasına bakın.</translation>
     </message>
     <message>
-        <location filename="../install/install_thread.py" line="306"/>
         <source>Error crítico al ejecutar el backend: {e}</source>
-        <translation>Arka uç çalıştırılırken kritik hata: {e}</translation>
+        <translation type="vanished">Arka uç çalıştırılırken kritik hata: {e}</translation>
     </message>
 </context>
 <context>
@@ -818,263 +814,236 @@ Tüm sistem (/home dahil) şifreli kapsayıcının içinde yer alacak; ayrı Hom
 <context>
     <name>InstallerConfigCollector</name>
     <message>
-        <location filename="../install/config_collector.py" line="36"/>
         <source>Error en contraseñas</source>
-        <translation>Parola hatası</translation>
+        <translation type="vanished">Parola hatası</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="37"/>
         <source>Las contraseñas no coinciden o están vacías. Por favor, verifica los campos de contraseña.</source>
-        <translation>Parolalar eşleşmiyor veya boş. Lütfen parola alanlarını kontrol edin.</translation>
+        <translation type="vanished">Parolalar eşleşmiyor veya boş. Lütfen parola alanlarını kontrol edin.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="52"/>
         <source>Nombre del equipo (hostname)</source>
-        <translation>Bilgisayar adı (hostname)</translation>
+        <translation type="vanished">Bilgisayar adı (hostname)</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="53"/>
         <source>Usuario (login)</source>
-        <translation>Kullanıcı (login)</translation>
+        <translation type="vanished">Kullanıcı (login)</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="54"/>
         <source>Nombre completo</source>
-        <translation>Tam ad</translation>
+        <translation type="vanished">Tam ad</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="55"/>
-        <location filename="../install/config_collector.py" line="110"/>
         <source>Contraseña del usuario</source>
-        <translation>Kullanıcı şifresi</translation>
+        <translation type="vanished">Kullanıcı şifresi</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="56"/>
-        <location filename="../install/config_collector.py" line="111"/>
         <source>Contraseña de root</source>
-        <translation>Root şifresi</translation>
+        <translation type="vanished">Root şifresi</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="62"/>
         <source>Faltan datos</source>
-        <translation>Eksik bilgi</translation>
+        <translation type="vanished">Eksik bilgi</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="63"/>
         <source>Debes completar los siguientes campos:
 
 - </source>
-        <translation>Aşağıdaki alanları doldurmalısınız:
+        <translation type="vanished">Aşağıdaki alanları doldurmalısınız:
 
 - </translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="80"/>
         <source>Hostname inválido</source>
-        <translation>Geçersiz hostname</translation>
+        <translation type="vanished">Geçersiz hostname</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="82"/>
         <source>El nombre del equipo solo puede contener letras minusculas,
 numeros y guiones, y no puede empezar ni terminar con un guion.</source>
-        <translation>Bilgisayar adı yalnızca küçük harf,
+        <translation type="vanished">Bilgisayar adı yalnızca küçük harf,
 rakam ve tire içerebilir; tire ile başlayamaz veya bitemez.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="91"/>
         <source>Usuario inválido</source>
-        <translation>Geçersiz kullanıcı</translation>
+        <translation type="vanished">Geçersiz kullanıcı</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="93"/>
         <source>El nombre de usuario solo puede contener letras minusculas,
 numeros, guiones y guiones bajos, y no puede contener espacios.</source>
-        <translation>Kullanıcı adı yalnızca küçük harf,
+        <translation type="vanished">Kullanıcı adı yalnızca küçük harf,
 rakam, tire ve alt çizgi içerebilir; boşluk içeremez.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="104"/>
         <source>Nombre inválido</source>
-        <translation>Geçersiz ad</translation>
+        <translation type="vanished">Geçersiz ad</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="105"/>
         <source>El nombre completo no puede contener el carácter &apos;:&apos;.</source>
-        <translation>Tam ad &apos;:&apos; karakterini içeremez.</translation>
+        <translation type="vanished">Tam ad &apos;:&apos; karakterini içeremez.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="116"/>
         <source>Contraseña inválida</source>
-        <translation>Geçersiz parola</translation>
+        <translation type="vanished">Geçersiz parola</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="117"/>
         <source>{label} no puede empezar ni terminar con espacios.</source>
-        <translation>{label} boşlukla başlayamaz veya bitemez.</translation>
+        <translation type="vanished">{label} boşlukla başlayamaz veya bitemez.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="124"/>
         <source>Contraseña demasiado corta</source>
-        <translation>Parola çok kısa</translation>
+        <translation type="vanished">Parola çok kısa</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="125"/>
         <source>{label} debe tener al menos 4 caracteres.</source>
-        <translation>{label} en az 4 karakter olmalıdır.</translation>
+        <translation type="vanished">{label} en az 4 karakter olmalıdır.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="149"/>
         <source>Error en el cifrado</source>
-        <translation>Şifreleme hatası</translation>
+        <translation type="vanished">Şifreleme hatası</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="162"/>
-        <location filename="../install/config_collector.py" line="176"/>
-        <location filename="../install/config_collector.py" line="213"/>
         <source>Error</source>
-        <translation>Hata</translation>
+        <translation type="vanished">Hata</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="163"/>
         <source>Analiza primero la partición que quieres reducir.</source>
-        <translation>Önce küçültmek istediğin bölümü çözümle.</translation>
+        <translation type="vanished">Önce küçültmek istediğin bölümü çözümle.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="177"/>
         <source>Selecciona el disco donde instalar.</source>
-        <translation>Kurulacak diski seçin.</translation>
+        <translation type="vanished">Kurulacak diski seçin.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="199"/>
         <source>Particionado incompleto</source>
-        <translation>Eksik bölümleme</translation>
+        <translation type="vanished">Eksik bölümleme</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="200"/>
         <source>Corrige lo siguiente antes de instalar:
 
 - </source>
-        <translation>Kurmadan önce şunları düzelt:
+        <translation type="vanished">Kurmadan önce şunları düzelt:
 
 - </translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="213"/>
         <source>Error procesando datos: </source>
-        <translation>Veriler işlenirken hata: </translation>
+        <translation type="vanished">Veriler işlenirken hata: </translation>
     </message>
 </context>
 <context>
     <name>LanguagePage</name>
     <message>
-        <location filename="../ui/language.py" line="292"/>
+        <location filename="../ui/language.py" line="339"/>
         <source>Configuración regional</source>
         <translation>Bölgesel ayarlar</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="294"/>
+        <location filename="../ui/language.py" line="341"/>
         <source>Zona horaria:</source>
         <translation>Saat dilimi:</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="295"/>
+        <location filename="../ui/language.py" line="342"/>
         <source>Ciudad:</source>
         <translation>Şehir:</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="296"/>
+        <location filename="../ui/language.py" line="343"/>
         <source>Idioma:</source>
         <translation>Dil:</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="297"/>
+        <location filename="../ui/language.py" line="344"/>
         <source>Teclado:</source>
         <translation>Klavye:</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="247"/>
+        <location filename="../ui/language.py" line="294"/>
         <source>Africa</source>
         <translation>Afrika</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="248"/>
+        <location filename="../ui/language.py" line="295"/>
         <source>America</source>
         <translation>Amerika</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="249"/>
+        <location filename="../ui/language.py" line="296"/>
         <source>Antarctica</source>
         <translation>Antarktika</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="250"/>
+        <location filename="../ui/language.py" line="297"/>
         <source>Arctic</source>
         <translation>Arktik</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="251"/>
+        <location filename="../ui/language.py" line="298"/>
         <source>Asia</source>
         <translation>Asya</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="252"/>
+        <location filename="../ui/language.py" line="299"/>
         <source>Atlantic</source>
         <translation>Atlantik</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="253"/>
+        <location filename="../ui/language.py" line="300"/>
         <source>Australia</source>
         <translation>Avustralya</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="254"/>
+        <location filename="../ui/language.py" line="301"/>
         <source>Brazil</source>
         <translation>Brezilya</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="255"/>
+        <location filename="../ui/language.py" line="302"/>
         <source>Canada</source>
         <translation>Kanada</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="256"/>
+        <location filename="../ui/language.py" line="303"/>
         <source>Chile</source>
         <translation>Şili</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="257"/>
+        <location filename="../ui/language.py" line="304"/>
         <source>Europe</source>
         <translation>Avrupa</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="258"/>
+        <location filename="../ui/language.py" line="305"/>
         <source>Indian</source>
         <translation>Hint Okyanusu</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="259"/>
+        <location filename="../ui/language.py" line="306"/>
         <source>Mexico</source>
         <translation>Meksika</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="260"/>
+        <location filename="../ui/language.py" line="307"/>
         <source>Pacific</source>
         <translation>Pasifik</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="261"/>
+        <location filename="../ui/language.py" line="308"/>
         <source>US</source>
         <translation>ABD</translation>
     </message>
     <message>
+        <location filename="../ui/language.py" line="345"/>
         <source>Probar teclado:</source>
         <translation>Klavyeyi dene:</translation>
     </message>
     <message>
+        <location filename="../ui/language.py" line="219"/>
         <source>Escribe aquí para probar el teclado</source>
         <translation>Klavyeyi denemek için buraya yazın</translation>
     </message>
     <message>
+        <location filename="../ui/language.py" line="221"/>
         <source>No se puede previsualizar esta distribución</source>
         <translation>Bu düzen önizlenemiyor</translation>
     </message>
@@ -1082,72 +1051,72 @@ rakam, tire ve alt çizgi içerebilir; boşluk içeremez.</translation>
 <context>
     <name>MirrorsPage</name>
     <message>
-        <location filename="../ui/mirrors.py" line="84"/>
+        <location filename="../ui/mirrors.py" line="87"/>
         <source>Servidor de descarga (mirror)</source>
         <translation>İndirme sunucusu (mirror)</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="85"/>
+        <location filename="../ui/mirrors.py" line="88"/>
         <source>Software adicional</source>
         <translation>Ek yazılım</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="89"/>
+        <location filename="../ui/mirrors.py" line="92"/>
         <source>ISO local (actualizaré después)</source>
         <translation>Yerel ISO (daha sonra güncelleyeceğim)</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="90"/>
+        <location filename="../ui/mirrors.py" line="93"/>
         <source>Predeterminado</source>
         <translation>Varsayılan</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="91"/>
+        <location filename="../ui/mirrors.py" line="94"/>
         <source>Europa, Finlandia</source>
         <translation>Avrupa, Finlandiya</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="92"/>
+        <location filename="../ui/mirrors.py" line="95"/>
         <source>Europa, Alemania</source>
         <translation>Avrupa, Almanya</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="93"/>
+        <location filename="../ui/mirrors.py" line="96"/>
         <source>Global, CDN</source>
         <translation>Küresel, CDN</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="94"/>
+        <location filename="../ui/mirrors.py" line="97"/>
         <source>Norteamérica, EE. UU.</source>
         <translation>Kuzey Amerika, ABD</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="99"/>
+        <location filename="../ui/mirrors.py" line="102"/>
         <source>Instala los drivers propietarios de NVIDIA, optimizando el rendimiento gráfico y la compatibilidad con juegos y aplicaciones 3D.</source>
         <translation>NVIDIA&apos;nın özel sürücülerini yükleyerek grafik performansını ve oyunlar/3D uygulamalarla uyumluluğu optimize eder.</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="102"/>
+        <location filename="../ui/mirrors.py" line="105"/>
         <source>Instalar microcódigos Intel</source>
         <translation>Intel mikrokodunu yükle</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="104"/>
+        <location filename="../ui/mirrors.py" line="107"/>
         <source>Instala microcódigos recientes de Intel para mejorar seguridad, estabilidad y compatibilidad con CPUs Intel modernas.</source>
         <translation>Modern Intel işlemcilerle güvenlik, kararlılık ve uyumluluğu artırmak için güncel Intel mikrokodunu yükler.</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="97"/>
+        <location filename="../ui/mirrors.py" line="100"/>
         <source>Instalar drivers NVIDIA</source>
         <translation>NVIDIA sürücülerini kur</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="79"/>
+        <location filename="../ui/mirrors.py" line="82"/>
         <source>Canal de software</source>
         <translation>Yazılım kanalı</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="81"/>
+        <location filename="../ui/mirrors.py" line="84"/>
         <source>Aquí eliges el servidor desde el que se descargarán los paquetes y qué componentes adicionales se instalarán. Los repositorios no libres permiten acceder a software y firmware con licencias distintas a la base libre del sistema.</source>
         <translation>Paketlerin indirileceği sunucuyu ve kurulacak ek bileşenleri seçin. Özgür olmayan depolar, sistemin özgür temelinden farklı lisanslara sahip yazılım ve ürün yazılımlarına erişim sağlar.</translation>
     </message>
@@ -1498,126 +1467,131 @@ rakam, tire ve alt çizgi içerebilir; boşluk içeremez.</translation>
     </message>
     <message>
         <location filename="../ui/partition_editor.py" line="673"/>
+        <source>No se encuentra el disco {disk}.</source>
+        <translation>{disk} diski bulunamadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/partition_editor.py" line="674"/>
         <source>El disco es demasiado pequeño para el particionado automático.</source>
         <translation>Disk, otomatik bölümlendirme için çok küçük.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="675"/>
+        <location filename="../ui/partition_editor.py" line="676"/>
         <source>Falta una partición raíz (/).</source>
         <translation>Kök bölümü (/) eksik.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="676"/>
+        <location filename="../ui/partition_editor.py" line="677"/>
         <source>La raíz (/) es demasiado pequeña: mínimo {min} GiB.</source>
         <translation>Kök (/) çok küçük: en az {min} GiB olmalı.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="677"/>
+        <location filename="../ui/partition_editor.py" line="678"/>
         <source>Falta una partición EFI (/boot/efi), también en equipos BIOS (la necesita Limine).</source>
         <translation>EFI bölümü (/boot/efi) eksik; BIOS bilgisayarlarda da gereklidir (Limine bunu kullanır).</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="678"/>
+        <location filename="../ui/partition_editor.py" line="679"/>
         <source>La partición EFI es demasiado pequeña (mínimo {min} MiB): guarda los kernels.</source>
         <translation>EFI bölümü çok küçük (en az {min} MiB): çekirdekleri saklar.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="679"/>
+        <location filename="../ui/partition_editor.py" line="680"/>
         <source>La partición EFI es justa; se recomiendan {rec} MiB o más.</source>
         <translation>EFI bölümü sınırda; {rec} MiB veya daha fazlası önerilir.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="680"/>
+        <location filename="../ui/partition_editor.py" line="681"/>
         <source>En un equipo UEFI el disco {disk} debe tener tabla GPT (usa «Nueva tabla de particiones»).</source>
         <translation>UEFI bir bilgisayarda {disk} diski GPT tablosuna sahip olmalıdır (“Yeni bölüm tablosu” seçeneğini kullan).</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="681"/>
+        <location filename="../ui/partition_editor.py" line="682"/>
         <source>{disk} es GPT en modo BIOS: crea una partición «BIOS boot» de 1 MiB.</source>
         <translation>{disk} BIOS kipinde GPT kullanıyor: 1 MiB boyutunda bir “BIOS boot” bölümü oluştur.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="682"/>
+        <location filename="../ui/partition_editor.py" line="683"/>
         <source>Con el cifrado LUKS solo se admiten la raíz y EFI ({dev}): déjala sin usar.</source>
         <translation>LUKS şifrelemesiyle yalnızca kök ve EFI desteklenir ({dev}): bu bölümü kullanma.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="683"/>
+        <location filename="../ui/partition_editor.py" line="684"/>
         <source>{dev} está montada en {mount}. Desmóntala antes de continuar.</source>
         <translation>{dev} şuraya bağlı: {mount}. Devam etmeden önce bağlantısını kes.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="684"/>
+        <location filename="../ui/partition_editor.py" line="685"/>
         <source>{dev} debe formatearse para el uso elegido.</source>
         <translation>{dev}, seçilen kullanım için biçimlendirilmelidir.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="685"/>
+        <location filename="../ui/partition_editor.py" line="686"/>
         <source>Elige el dispositivo donde instalar el cargador de arranque.</source>
         <translation>Önyükleyicinin kurulacağı aygıtı seç.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="686"/>
+        <location filename="../ui/partition_editor.py" line="687"/>
         <source>El cargador no va en el mismo disco que la EFI ({disk}); en BIOS no arrancaría.</source>
         <translation>Önyükleyici EFI ile aynı diskte değil ({disk}); BIOS kipinde önyüklenmez.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="696"/>
+        <location filename="../ui/partition_editor.py" line="697"/>
         <source>No se ha detectado ningún disco.</source>
         <translation>Hiçbir disk algılanmadı.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="700"/>
+        <location filename="../ui/partition_editor.py" line="701"/>
         <source>El esquema de particiones es válido.</source>
         <translation>Bölümleme düzeni geçerli.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="716"/>
+        <location filename="../ui/partition_editor.py" line="717"/>
         <source>No se puede hacer eso</source>
         <translation>Bu yapılamaz</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="833"/>
+        <location filename="../ui/partition_editor.py" line="834"/>
         <source>Cambios pendientes</source>
         <translation>Bekleyen değişiklikler</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="834"/>
+        <location filename="../ui/partition_editor.py" line="835"/>
         <source>Estas herramientas escriben en el disco al momento. Los cambios pendientes del editor se descartarán. ¿Continuar?</source>
         <translation>Bu araçlar diske anında yazar. Düzenleyicideki bekleyen değişiklikler atılacak. Devam edilsin mi?</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="844"/>
+        <location filename="../ui/partition_editor.py" line="845"/>
         <source>Elegir disco</source>
         <translation>Disk seç</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="845"/>
+        <location filename="../ui/partition_editor.py" line="846"/>
         <source>Disco:</source>
         <translation>Disk:</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="850"/>
+        <location filename="../ui/partition_editor.py" line="851"/>
         <source>Modo demo</source>
         <translation>Demo modu</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="851"/>
+        <location filename="../ui/partition_editor.py" line="852"/>
         <source>Simulación: en una instalación real se abriría el gestor de particiones.</source>
         <translation>Benzetim: gerçek bir kurulumda bölüm yöneticisi açılırdı.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="856"/>
+        <location filename="../ui/partition_editor.py" line="857"/>
         <source>KDE Partition Manager (partitionmanager) no está instalado.</source>
         <translation>KDE Partition Manager (partitionmanager) kurulu değil.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="868"/>
+        <location filename="../ui/partition_editor.py" line="869"/>
         <source>Esperando a que cierres {tool}…</source>
         <translation>{tool} kapatılana kadar bekleniyor…</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="875"/>
+        <location filename="../ui/partition_editor.py" line="876"/>
         <source>No se pudo abrir {tool}.</source>
         <translation>{tool} açılamadı.</translation>
     </message>
@@ -1643,168 +1617,167 @@ rakam, tire ve alt çizgi içerebilir; boşluk içeremez.</translation>
 <context>
     <name>ReviewPage</name>
     <message>
-        <location filename="../ui/review_page.py" line="55"/>
+        <location filename="../ui/review_page.py" line="62"/>
         <source>Revisa antes de instalar</source>
         <translation>Kurmadan önce gözden geçir</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="68"/>
-        <location filename="../ui/review_page.py" line="77"/>
+        <location filename="../ui/review_page.py" line="75"/>
         <source>Nueva tabla en {disk}: se borra todo el disco</source>
         <translation>{disk} üzerinde yeni tablo: tüm disk silinir</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="70"/>
+        <location filename="../ui/review_page.py" line="77"/>
         <source>Eliminar {dev}</source>
         <translation>{dev} sil</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="72"/>
+        <location filename="../ui/review_page.py" line="79"/>
         <source>Reducir {dev} de {old} MiB a {new} MiB</source>
         <translation>{dev} bölümünü {old} MiB&apos;den {new} MiB&apos;ye küçült</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="75"/>
+        <location filename="../ui/review_page.py" line="82"/>
         <source>Crear {dev} ({size} MiB)</source>
         <translation>{dev} oluştur ({size} MiB)</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="80"/>
+        <location filename="../ui/review_page.py" line="85"/>
         <source>formatear</source>
         <translation>biçimlendir</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="80"/>
+        <location filename="../ui/review_page.py" line="85"/>
         <source>conservar datos</source>
         <translation>verileri koru</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="87"/>
+        <location filename="../ui/review_page.py" line="92"/>
         <source>Equilibrado, junto a otro sistema</source>
         <translation>Dengeli, başka bir sistemin yanında</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="88"/>
+        <location filename="../ui/review_page.py" line="93"/>
         <source>CuerdOS convivirá con tu sistema actual en el mismo disco.</source>
         <translation>CuerdOS, mevcut sistemin yanında aynı diskte yaşayacak.</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="90"/>
+        <location filename="../ui/review_page.py" line="95"/>
         <source>Instalación rápida</source>
         <translation>Hızlı kurulum</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="91"/>
+        <location filename="../ui/review_page.py" line="96"/>
         <source>Se prepara el disco elegido de forma automática.</source>
         <translation>Seçilen disk otomatik olarak hazırlanır.</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="92"/>
+        <location filename="../ui/review_page.py" line="97"/>
         <source>Manual</source>
         <translation>El ile</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="93"/>
+        <location filename="../ui/review_page.py" line="98"/>
         <source>Se usará el esquema de particiones que has definido.</source>
         <translation>Tanımladığın bölüm düzeni kullanılacak.</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="159"/>
+        <location filename="../ui/review_page.py" line="164"/>
         <source>Tipo de instalación</source>
         <translation>Kurulum türü</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="182"/>
+        <location filename="../ui/review_page.py" line="187"/>
         <source>Cambios en los discos</source>
         <translation>Disklerdeki değişiklikler</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="191"/>
+        <location filename="../ui/review_page.py" line="196"/>
         <source>No se modificarán los discos.</source>
         <translation>Disklerde değişiklik yapılmayacak.</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="217"/>
+        <location filename="../ui/review_page.py" line="222"/>
         <source>Nada se escribe en el disco hasta que pulses Instalar.</source>
         <translation>Kur düğmesine basana kadar diske hiçbir şey yazılmaz.</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="226"/>
+        <location filename="../ui/review_page.py" line="231"/>
         <source>Sí</source>
         <translation>Evet</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="226"/>
+        <location filename="../ui/review_page.py" line="231"/>
         <source>No</source>
         <translation>Hayır</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="232"/>
+        <location filename="../ui/review_page.py" line="237"/>
         <source>Sistema</source>
         <translation>Sistem</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="233"/>
+        <location filename="../ui/review_page.py" line="238"/>
         <source>Idioma</source>
         <translation>Dil</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="234"/>
+        <location filename="../ui/review_page.py" line="239"/>
         <source>Teclado</source>
         <translation>Klavye</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="235"/>
+        <location filename="../ui/review_page.py" line="240"/>
         <source>Zona horaria</source>
         <translation>Saat dilimi</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="237"/>
+        <location filename="../ui/review_page.py" line="242"/>
         <source>Equipo y usuario</source>
         <translation>Bilgisayar ve kullanıcı</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="238"/>
+        <location filename="../ui/review_page.py" line="243"/>
         <source>Nombre del equipo</source>
         <translation>Bilgisayar adı</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="239"/>
+        <location filename="../ui/review_page.py" line="244"/>
         <source>Usuario</source>
         <translation>Kullanıcı</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="241"/>
+        <location filename="../ui/review_page.py" line="246"/>
         <source>Software</source>
         <translation>Yazılım</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="242"/>
+        <location filename="../ui/review_page.py" line="247"/>
         <source>Repositorio</source>
         <translation>Depo</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="243"/>
+        <location filename="../ui/review_page.py" line="248"/>
         <source>Controlador NVIDIA</source>
         <translation>NVIDIA sürücüsü</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="244"/>
+        <location filename="../ui/review_page.py" line="249"/>
         <source>Microcódigo Intel</source>
         <translation>Intel mikro kodu</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="246"/>
+        <location filename="../ui/review_page.py" line="251"/>
         <source>Arranque y seguridad</source>
         <translation>Önyükleme ve güvenlik</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="247"/>
+        <location filename="../ui/review_page.py" line="252"/>
         <source>Cargador de arranque en</source>
         <translation>Önyükleyicinin kurulacağı yer</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="248"/>
+        <location filename="../ui/review_page.py" line="253"/>
         <source>Cifrado LUKS</source>
         <translation>LUKS şifreleme</translation>
     </message>
@@ -1812,138 +1785,147 @@ rakam, tire ve alt çizgi içerebilir; boşluk içeremez.</translation>
 <context>
     <name>UsersPage</name>
     <message>
-        <location filename="../ui/users.py" line="214"/>
+        <location filename="../ui/users.py" line="262"/>
         <source>Nombre del equipo:</source>
         <translation>Bilgisayar adı:</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="215"/>
+        <location filename="../ui/users.py" line="263"/>
         <source>Nombre completo:</source>
         <translation>Tam ad:</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="216"/>
+        <location filename="../ui/users.py" line="264"/>
         <source>Usuario (login):</source>
         <translation>Kullanıcı (giriş):</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="217"/>
+        <location filename="../ui/users.py" line="265"/>
         <source>Contraseña del usuario</source>
         <translation>Kullanıcı şifresi</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="218"/>
+        <location filename="../ui/users.py" line="266"/>
         <source>Contraseña de root</source>
         <translation>Root şifresi</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="222"/>
+        <location filename="../ui/users.py" line="270"/>
         <source>Disponible con SDDM, LightDM, GDM y Greetd.</source>
         <translation>SDDM, LightDM, GDM ve Greetd ile kullanılabilir.</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="225"/>
-        <location filename="../ui/users.py" line="227"/>
+        <location filename="../ui/users.py" line="273"/>
+        <location filename="../ui/users.py" line="275"/>
         <source>Contraseña:</source>
         <translation>Şifre:</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="230"/>
-        <location filename="../ui/users.py" line="231"/>
+        <location filename="../ui/users.py" line="278"/>
+        <location filename="../ui/users.py" line="279"/>
         <source>Contraseña</source>
         <translation>Şifre</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="232"/>
-        <location filename="../ui/users.py" line="233"/>
+        <location filename="../ui/users.py" line="280"/>
+        <location filename="../ui/users.py" line="281"/>
         <source>Repetir contraseña</source>
         <translation>Şifreyi tekrar girin</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="236"/>
+        <location filename="../ui/users.py" line="284"/>
         <source>Las contraseñas de usuario no coinciden</source>
         <translation>Kullanıcı şifreleri eşleşmiyor</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="239"/>
+        <location filename="../ui/users.py" line="287"/>
         <source>Las contraseñas de root no coinciden</source>
         <translation>Root şifreleri eşleşmiyor</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="243"/>
+        <location filename="../ui/users.py" line="291"/>
         <source>Usar la misma contraseña para el usuario root</source>
         <translation>Root kullanıcısı için aynı şifreyi kullan</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="296"/>
+        <location filename="../ui/users.py" line="386"/>
         <source>Debe repetir la contraseña</source>
         <translation>Şifreyi tekrar girmelisiniz</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="302"/>
+        <location filename="../ui/users.py" line="392"/>
         <source>Las contraseñas de {ctx_user} no coinciden</source>
         <translation>{ctx_user} parolaları eşleşmiyor</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="347"/>
-        <location filename="../ui/users.py" line="359"/>
+        <location filename="../ui/users.py" line="437"/>
+        <location filename="../ui/users.py" line="449"/>
         <source>La contraseña de usuario es obligatoria</source>
         <translation>Kullanıcı şifresi gereklidir</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="366"/>
+        <location filename="../ui/users.py" line="456"/>
         <source>La contraseña de root es obligatoria</source>
         <translation>Root şifresi gereklidir</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="226"/>
-        <location filename="../ui/users.py" line="228"/>
+        <location filename="../ui/users.py" line="274"/>
+        <location filename="../ui/users.py" line="276"/>
         <source>Confirmar:</source>
         <translation>Onayla:</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="220"/>
+        <location filename="../ui/users.py" line="268"/>
         <source>Iniciar sesión automáticamente</source>
         <translation>Otomatik giriş yap</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="213"/>
+        <location filename="../ui/users.py" line="261"/>
         <source>Información personal</source>
         <translation>Kişisel bilgiler</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="297"/>
         <source>Muy débil</source>
         <translation>Çok zayıf</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="297"/>
         <source>Débil</source>
         <translation>Zayıf</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="297"/>
         <source>Aceptable</source>
         <translation>Orta</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="298"/>
         <source>Fuerte</source>
         <translation>Güçlü</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="298"/>
         <source>Muy fuerte</source>
         <translation>Çok güçlü</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="312"/>
         <source>del usuario</source>
         <translation>Kullanıcı</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="314"/>
         <source>de root</source>
         <translation>Root</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="321"/>
         <source>Contraseña débil</source>
         <translation>Zayıf parola</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="323"/>
         <source>La contraseña {who} es {level}. Es fácil de adivinar.
 
 ¿Desea continuar de todas formas?</source>
@@ -1952,10 +1934,12 @@ rakam, tire ve alt çizgi içerebilir; boşluk içeremez.</translation>
 Yine de devam etmek istiyor musunuz?</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="327"/>
         <source>Continuar de todas formas</source>
         <translation>Yine de devam et</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="328"/>
         <source>Cambiar la contraseña</source>
         <translation>Parolayı değiştir</translation>
     </message>

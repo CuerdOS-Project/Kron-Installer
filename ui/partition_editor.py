@@ -670,6 +670,7 @@ class PartitionEditor(QWidget):
             "unsupported_use": lambda: self.tr("Uso no soportado: {use}.").format(**p),
             "busy": lambda: self.tr("{dev} está montada en {mount}; no se puede modificar. Desmóntala antes.").format(**p),
             "disk_busy": lambda: self.tr("{disk} tiene volúmenes montados (¿es el USB de instalación?). Desmóntalos antes.").format(**p),
+            "no_such_disk": lambda: self.tr("No se encuentra el disco {disk}.").format(**p),
             "disk_too_small": lambda: self.tr("El disco es demasiado pequeño para el particionado automático."),
             # validación
             "no_root": lambda: self.tr("Falta una partición raíz (/)."),

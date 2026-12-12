@@ -48,15 +48,7 @@ class InstallWorker(QThread):
         "FINISH": 7, "DONE": 7,
     }
 
-    # $1 auto_partition.sh · $2 backend_install.sh · $3 disco
-    _QUICK_CHAIN = (
-        'set -eo pipefail; '
-        'echo "Particionando $3..."; '
-        'bash "$1" "$3" 2>&1 | tee -a /tmp/installation.log; '
-        'exec bash "$2"'
-    )
-
-    # Modo manual con cambios de tabla: $1 python · $2 apply_layout.py ·
+    # Instalación rápida, manual y equilibrada con cambios de tabla: $1 python · $2 apply_layout.py ·
     # $3 plan JSON · $4 backend_install.sh. Una sola autenticación; si falla el
     # particionado no se instala nada.
     _LAYOUT_CHAIN = (
@@ -159,9 +151,6 @@ class InstallWorker(QThread):
 
     def _run_demo(self):
         self.log_update.emit("[DEMO] Modo demo activo: no se realizarán cambios reales.")
-        if self.config_data.get("AUTOPART_DISK"):
-            self.log_update.emit(
-                f"[DEMO] Particionado automático simulado en {self.config_data['AUTOPART_DISK']}")
         if self.config_data.get("LAYOUT"):
             for ch in self.config_data.get("CHANGES", []):
                 self.log_update.emit(f"[DEMO] Particionado simulado: {ch}")
@@ -255,15 +244,9 @@ class InstallWorker(QThread):
 
         # 2. Ejecutar Backend
         cmd = ["pkexec", "bash", self.backend_script]
-        auto_disk = self.config_data.get("AUTOPART_DISK")
-        if auto_disk:
-            # Instalación rápida: particionar el disco y lanzar el backend con
-            # UNA sola autenticación. Si el particionado falla, no se instala nada.
-            part_script = os.path.join(os.path.dirname(self.backend_script), "auto_partition.sh")
-            cmd = ["pkexec", "bash", "-c", self._QUICK_CHAIN,
-                   "kron", part_script, self.backend_script, auto_disk]
-        elif self.config_data.get("LAYOUT"):
-            # Modo manual: crear/borrar/retipar particiones según el editor.
+        if self.config_data.get("LAYOUT"):
+            # Instalación rápida o manual: crear/borrar/retipar particiones según
+            # el plan (el de la rápida lo genera LayoutModel.autopart).
             if not self.write_layout_file(self.config_data["LAYOUT"]):
                 return
             apply_script = os.path.join(os.path.dirname(self.backend_script), "apply_layout.py")

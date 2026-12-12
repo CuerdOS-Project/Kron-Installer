@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt
 from ui import styles
 
 from utils.system_utils import SystemDetector
+from utils.partition_model import esp_mib
 from ui.title_widget import make_page_title
 from ui import fs_info
 from utils import alongside
@@ -277,7 +278,7 @@ class DisksPage(QWidget):
         self.quick_fs_desc.setText(fs_info.quick_description(self.quick_fs_combo.currentData()))
         if self.luks_check.isChecked():
             fs += " (LUKS2)"
-        esp_size = "2 GiB" if SystemDetector.has_nvidia() else "1 GiB"
+        esp_size = f"{esp_mib(SystemDetector.has_nvidia()) // 1024} GiB"
         rows = [("/boot/efi", esp_size, "VFAT"),
                 ("/", self.tr("Resto del disco"), fs)]
         for i, row in enumerate(rows):

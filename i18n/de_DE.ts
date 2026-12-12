@@ -163,27 +163,27 @@ Klicken Sie auf &apos;Neustart&apos;, um den Vorgang abzuschließen.</translatio
 <context>
     <name>DisksPage</name>
     <message>
-        <location filename="../ui/disks.py" line="321"/>
+        <location filename="../ui/disks.py" line="323"/>
         <source>Sistema de archivos:</source>
         <translation>Dateisystem:</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="324"/>
+        <location filename="../ui/disks.py" line="326"/>
         <source>Resumen</source>
         <translation>Zusammenfassung</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="326"/>
+        <location filename="../ui/disks.py" line="328"/>
         <source>Pto. de montaje</source>
         <translation>Einhängepkt.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="326"/>
+        <location filename="../ui/disks.py" line="328"/>
         <source>Sistema</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="329"/>
+        <location filename="../ui/disks.py" line="331"/>
         <source>Crea un contenedor cifrado en la partición raíz. Se pedirá la frase al arrancar el equipo.
 
 Todo el sistema (incluido /home) vivirá dentro del contenedor cifrado, sin usar las particiones Home/Swap separadas. El swap lo cubre zram de serie. Recomendación: frase larga (12+ caracteres).</source>
@@ -192,97 +192,97 @@ Todo el sistema (incluido /home) vivirá dentro del contenedor cifrado, sin usar
 Das gesamte System (einschließlich /home) liegt innerhalb des verschlüsselten Containers, ohne separate Home-/Swap-Partitionen. Das Swappen übernimmt zram standardmäßig. Empfehlung: lange Passphrase (12+ Zeichen).</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="336"/>
+        <location filename="../ui/disks.py" line="338"/>
         <source>Cifrar partición raíz (LUKS2)</source>
         <translation>Root-Partition verschlüsseln (LUKS2)</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="337"/>
+        <location filename="../ui/disks.py" line="339"/>
         <source>Frase de cifrado:</source>
         <translation>Passphrase:</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="338"/>
+        <location filename="../ui/disks.py" line="340"/>
         <source>Repetir frase:</source>
         <translation>Passphrase wiederholen:</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="370"/>
+        <location filename="../ui/disks.py" line="372"/>
         <source>Introduce y confirma la frase de cifrado LUKS.</source>
         <translation>Gib die LUKS-Passphrase ein und bestätige sie.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="373"/>
+        <location filename="../ui/disks.py" line="375"/>
         <source>Las frases de cifrado no coinciden.</source>
         <translation>Die Passphrasen stimmen nicht überein.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="376"/>
+        <location filename="../ui/disks.py" line="378"/>
         <source>La frase no puede empezar ni terminar con espacios y debe tener al menos 4 caracteres.</source>
         <translation>Die Passphrase darf nicht mit Leerzeichen beginnen oder enden und muss mindestens 4 Zeichen haben.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="317"/>
+        <location filename="../ui/disks.py" line="319"/>
         <source>Dónde instalar CuerdOS</source>
         <translation>Wo soll CuerdOS installiert werden?</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="318"/>
+        <location filename="../ui/disks.py" line="320"/>
         <source>Instalación rápida</source>
         <translation>Schnellinstallation</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="319"/>
+        <location filename="../ui/disks.py" line="321"/>
         <source>Manual</source>
         <translation>Manuell</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="265"/>
+        <location filename="../ui/disks.py" line="266"/>
         <source>Elige el disco y CuerdOS creará automáticamente las particiones (EFI y raíz). Opcionalmente puedes cifrar el sistema con LUKS.</source>
         <translation>Wählen Sie den Datenträger aus, und CuerdOS legt die Partitionen (EFI und Root) automatisch an. Optional können Sie das System mit LUKS verschlüsseln.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="262"/>
+        <location filename="../ui/disks.py" line="263"/>
         <source>CuerdOS se instalará junto a tu sistema actual, reduciendo una de sus particiones.</source>
         <translation>CuerdOS wird neben deinem aktuellen System installiert, indem eine seiner Partitionen verkleinert wird.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="270"/>
+        <location filename="../ui/disks.py" line="271"/>
         <source>Crea, borra y asigna las particiones como prefieras: nada se escribe en el disco hasta que inicies la instalación. También puedes usar el particionado automático o KDE Partition Manager.</source>
         <translation>Erstelle, lösche und weise Partitionen nach Belieben zu: Es wird nichts auf die Festplatte geschrieben, bis du die Installation startest. Du kannst auch die automatische Partitionierung oder KDE Partition Manager verwenden.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="320"/>
+        <location filename="../ui/disks.py" line="322"/>
         <source>Disco donde instalar:</source>
         <translation>Datenträger für die Installation:</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="340"/>
+        <location filename="../ui/disks.py" line="342"/>
         <source>Equilibrado</source>
         <translation>Ausgewogen</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="389"/>
+        <location filename="../ui/disks.py" line="391"/>
         <source>(en uso)</source>
         <translation>(in Benutzung)</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="288"/>
+        <location filename="../ui/disks.py" line="290"/>
         <source>ATENCIÓN: se borrará TODO el contenido de {disk}. No se modificará nada hasta que inicies la instalación.</source>
         <translation>ACHTUNG: Der gesamte Inhalt von {disk} wird gelöscht. Es wird nichts geändert, bevor Sie die Installation starten.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="292"/>
+        <location filename="../ui/disks.py" line="294"/>
         <source>No se ha detectado ningún disco libre donde instalar.</source>
         <translation>Es wurde kein freier Datenträger für die Installation gefunden.</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="281"/>
+        <location filename="../ui/disks.py" line="283"/>
         <source>Resto del disco</source>
         <translation>Rest des Datenträgers</translation>
     </message>
     <message>
-        <location filename="../ui/disks.py" line="326"/>
+        <location filename="../ui/disks.py" line="328"/>
         <source>Tamaño</source>
         <translation>Größe</translation>
     </message>
@@ -461,24 +461,20 @@ Das gesamte System (einschließlich /home) liegt innerhalb des verschlüsselten 
 <context>
     <name>InstallWorker</name>
     <message>
-        <location filename="../install/install_thread.py" line="229"/>
         <source>Error al escribir la configuración: {e}</source>
-        <translation>Fehler beim Schreiben der Konfiguration: {e}</translation>
+        <translation type="vanished">Fehler beim Schreiben der Konfiguration: {e}</translation>
     </message>
     <message>
-        <location filename="../install/install_thread.py" line="243"/>
         <source>Error al escribir el plan de particionado: {e}</source>
-        <translation>Fehler beim Schreiben des Partitionierungsplans: {e}</translation>
+        <translation type="vanished">Fehler beim Schreiben des Partitionierungsplans: {e}</translation>
     </message>
     <message>
-        <location filename="../install/install_thread.py" line="302"/>
         <source>El instalador ha fallado. Mire en /tmp/installation.log.</source>
-        <translation>Der Installer ist fehlgeschlagen. Siehe /tmp/installation.log.</translation>
+        <translation type="vanished">Der Installer ist fehlgeschlagen. Siehe /tmp/installation.log.</translation>
     </message>
     <message>
-        <location filename="../install/install_thread.py" line="306"/>
         <source>Error crítico al ejecutar el backend: {e}</source>
-        <translation>Kritischer Fehler beim Ausführen des Backends: {e}</translation>
+        <translation type="vanished">Kritischer Fehler beim Ausführen des Backends: {e}</translation>
     </message>
 </context>
 <context>
@@ -818,263 +814,236 @@ Das gesamte System (einschließlich /home) liegt innerhalb des verschlüsselten 
 <context>
     <name>InstallerConfigCollector</name>
     <message>
-        <location filename="../install/config_collector.py" line="36"/>
         <source>Error en contraseñas</source>
-        <translation>Passwortfehler</translation>
+        <translation type="vanished">Passwortfehler</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="37"/>
         <source>Las contraseñas no coinciden o están vacías. Por favor, verifica los campos de contraseña.</source>
-        <translation>Die Passwörter stimmen nicht überein oder sind leer. Bitte überprüfe die Passwortfelder.</translation>
+        <translation type="vanished">Die Passwörter stimmen nicht überein oder sind leer. Bitte überprüfe die Passwortfelder.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="52"/>
         <source>Nombre del equipo (hostname)</source>
-        <translation>Rechnername (Hostname)</translation>
+        <translation type="vanished">Rechnername (Hostname)</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="53"/>
         <source>Usuario (login)</source>
-        <translation>Benutzername (Login)</translation>
+        <translation type="vanished">Benutzername (Login)</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="54"/>
         <source>Nombre completo</source>
-        <translation>Vollständiger Name</translation>
+        <translation type="vanished">Vollständiger Name</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="55"/>
-        <location filename="../install/config_collector.py" line="110"/>
         <source>Contraseña del usuario</source>
-        <translation>Benutzerpasswort</translation>
+        <translation type="vanished">Benutzerpasswort</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="56"/>
-        <location filename="../install/config_collector.py" line="111"/>
         <source>Contraseña de root</source>
-        <translation>Root-Passwort</translation>
+        <translation type="vanished">Root-Passwort</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="62"/>
         <source>Faltan datos</source>
-        <translation>Fehlende Angaben</translation>
+        <translation type="vanished">Fehlende Angaben</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="63"/>
         <source>Debes completar los siguientes campos:
 
 - </source>
-        <translation>Du musst die folgenden Felder ausfüllen:
+        <translation type="vanished">Du musst die folgenden Felder ausfüllen:
 
 - </translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="80"/>
         <source>Hostname inválido</source>
-        <translation>Ungültiger Hostname</translation>
+        <translation type="vanished">Ungültiger Hostname</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="82"/>
         <source>El nombre del equipo solo puede contener letras minusculas,
 numeros y guiones, y no puede empezar ni terminar con un guion.</source>
-        <translation>Der Rechnername darf nur Kleinbuchstaben,
+        <translation type="vanished">Der Rechnername darf nur Kleinbuchstaben,
 Ziffern und Bindestriche enthalten und nicht mit einem Bindestrich beginnen oder enden.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="91"/>
         <source>Usuario inválido</source>
-        <translation>Ungültiger Benutzername</translation>
+        <translation type="vanished">Ungültiger Benutzername</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="93"/>
         <source>El nombre de usuario solo puede contener letras minusculas,
 numeros, guiones y guiones bajos, y no puede contener espacios.</source>
-        <translation>Der Benutzername darf nur Kleinbuchstaben,
+        <translation type="vanished">Der Benutzername darf nur Kleinbuchstaben,
 Ziffern, Bindestriche und Unterstriche enthalten und keine Leerzeichen.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="104"/>
         <source>Nombre inválido</source>
-        <translation>Ungültiger Name</translation>
+        <translation type="vanished">Ungültiger Name</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="105"/>
         <source>El nombre completo no puede contener el carácter &apos;:&apos;.</source>
-        <translation>Der vollständige Name darf das Zeichen &apos;:&apos; nicht enthalten.</translation>
+        <translation type="vanished">Der vollständige Name darf das Zeichen &apos;:&apos; nicht enthalten.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="116"/>
         <source>Contraseña inválida</source>
-        <translation>Ungültiges Passwort</translation>
+        <translation type="vanished">Ungültiges Passwort</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="117"/>
         <source>{label} no puede empezar ni terminar con espacios.</source>
-        <translation>{label} darf nicht mit Leerzeichen beginnen oder enden.</translation>
+        <translation type="vanished">{label} darf nicht mit Leerzeichen beginnen oder enden.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="124"/>
         <source>Contraseña demasiado corta</source>
-        <translation>Passwort zu kurz</translation>
+        <translation type="vanished">Passwort zu kurz</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="125"/>
         <source>{label} debe tener al menos 4 caracteres.</source>
-        <translation>{label} muss mindestens 4 Zeichen lang sein.</translation>
+        <translation type="vanished">{label} muss mindestens 4 Zeichen lang sein.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="149"/>
         <source>Error en el cifrado</source>
-        <translation>Verschlüsselungsfehler</translation>
+        <translation type="vanished">Verschlüsselungsfehler</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="162"/>
-        <location filename="../install/config_collector.py" line="176"/>
-        <location filename="../install/config_collector.py" line="213"/>
         <source>Error</source>
-        <translation>Fehler</translation>
+        <translation type="vanished">Fehler</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="163"/>
         <source>Analiza primero la partición que quieres reducir.</source>
-        <translation>Analysiere zuerst die Partition, die du verkleinern möchtest.</translation>
+        <translation type="vanished">Analysiere zuerst die Partition, die du verkleinern möchtest.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="177"/>
         <source>Selecciona el disco donde instalar.</source>
-        <translation>Wählen Sie den Datenträger für die Installation aus.</translation>
+        <translation type="vanished">Wählen Sie den Datenträger für die Installation aus.</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="199"/>
         <source>Particionado incompleto</source>
-        <translation>Unvollständige Partitionierung</translation>
+        <translation type="vanished">Unvollständige Partitionierung</translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="200"/>
         <source>Corrige lo siguiente antes de instalar:
 
 - </source>
-        <translation>Behebe Folgendes vor der Installation:
+        <translation type="vanished">Behebe Folgendes vor der Installation:
 
 - </translation>
     </message>
     <message>
-        <location filename="../install/config_collector.py" line="213"/>
         <source>Error procesando datos: </source>
-        <translation>Fehler beim Verarbeiten der Daten: </translation>
+        <translation type="vanished">Fehler beim Verarbeiten der Daten: </translation>
     </message>
 </context>
 <context>
     <name>LanguagePage</name>
     <message>
-        <location filename="../ui/language.py" line="292"/>
+        <location filename="../ui/language.py" line="339"/>
         <source>Configuración regional</source>
         <translation>Regionale Einstellungen</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="294"/>
+        <location filename="../ui/language.py" line="341"/>
         <source>Zona horaria:</source>
         <translation>Zeitzone:</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="295"/>
+        <location filename="../ui/language.py" line="342"/>
         <source>Ciudad:</source>
         <translation>Stadt:</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="296"/>
+        <location filename="../ui/language.py" line="343"/>
         <source>Idioma:</source>
         <translation>Sprache:</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="297"/>
+        <location filename="../ui/language.py" line="344"/>
         <source>Teclado:</source>
         <translation>Tastatur:</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="247"/>
+        <location filename="../ui/language.py" line="294"/>
         <source>Africa</source>
         <translation>Afrika</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="248"/>
+        <location filename="../ui/language.py" line="295"/>
         <source>America</source>
         <translation>Amerika</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="249"/>
+        <location filename="../ui/language.py" line="296"/>
         <source>Antarctica</source>
         <translation>Antarktis</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="250"/>
+        <location filename="../ui/language.py" line="297"/>
         <source>Arctic</source>
         <translation>Arktis</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="251"/>
+        <location filename="../ui/language.py" line="298"/>
         <source>Asia</source>
         <translation>Asien</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="252"/>
+        <location filename="../ui/language.py" line="299"/>
         <source>Atlantic</source>
         <translation>Atlantik</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="253"/>
+        <location filename="../ui/language.py" line="300"/>
         <source>Australia</source>
         <translation>Australien</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="254"/>
+        <location filename="../ui/language.py" line="301"/>
         <source>Brazil</source>
         <translation>Brasilien</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="255"/>
+        <location filename="../ui/language.py" line="302"/>
         <source>Canada</source>
         <translation>Kanada</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="256"/>
+        <location filename="../ui/language.py" line="303"/>
         <source>Chile</source>
         <translation>Chile</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="257"/>
+        <location filename="../ui/language.py" line="304"/>
         <source>Europe</source>
         <translation>Europa</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="258"/>
+        <location filename="../ui/language.py" line="305"/>
         <source>Indian</source>
         <translation>Indik</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="259"/>
+        <location filename="../ui/language.py" line="306"/>
         <source>Mexico</source>
         <translation>Mexiko</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="260"/>
+        <location filename="../ui/language.py" line="307"/>
         <source>Pacific</source>
         <translation>Pazifik</translation>
     </message>
     <message>
-        <location filename="../ui/language.py" line="261"/>
+        <location filename="../ui/language.py" line="308"/>
         <source>US</source>
         <translation>USA</translation>
     </message>
     <message>
+        <location filename="../ui/language.py" line="345"/>
         <source>Probar teclado:</source>
         <translation>Tastatur testen:</translation>
     </message>
     <message>
+        <location filename="../ui/language.py" line="219"/>
         <source>Escribe aquí para probar el teclado</source>
         <translation>Hier tippen, um die Tastatur zu testen</translation>
     </message>
     <message>
+        <location filename="../ui/language.py" line="221"/>
         <source>No se puede previsualizar esta distribución</source>
         <translation>Dieses Layout kann nicht in der Vorschau getestet werden</translation>
     </message>
@@ -1082,72 +1051,72 @@ Ziffern, Bindestriche und Unterstriche enthalten und keine Leerzeichen.</transla
 <context>
     <name>MirrorsPage</name>
     <message>
-        <location filename="../ui/mirrors.py" line="84"/>
+        <location filename="../ui/mirrors.py" line="87"/>
         <source>Servidor de descarga (mirror)</source>
         <translation>Download-Server (Mirror)</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="85"/>
+        <location filename="../ui/mirrors.py" line="88"/>
         <source>Software adicional</source>
         <translation>Zusätzliche Software</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="89"/>
+        <location filename="../ui/mirrors.py" line="92"/>
         <source>ISO local (actualizaré después)</source>
         <translation>Lokale ISO (ich aktualisiere später)</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="90"/>
+        <location filename="../ui/mirrors.py" line="93"/>
         <source>Predeterminado</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="91"/>
+        <location filename="../ui/mirrors.py" line="94"/>
         <source>Europa, Finlandia</source>
         <translation>Europa, Finnland</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="92"/>
+        <location filename="../ui/mirrors.py" line="95"/>
         <source>Europa, Alemania</source>
         <translation>Europa, Deutschland</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="93"/>
+        <location filename="../ui/mirrors.py" line="96"/>
         <source>Global, CDN</source>
         <translation>Global, CDN</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="94"/>
+        <location filename="../ui/mirrors.py" line="97"/>
         <source>Norteamérica, EE. UU.</source>
         <translation>Nordamerika, USA</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="99"/>
+        <location filename="../ui/mirrors.py" line="102"/>
         <source>Instala los drivers propietarios de NVIDIA, optimizando el rendimiento gráfico y la compatibilidad con juegos y aplicaciones 3D.</source>
         <translation>Installiert die proprietären NVIDIA-Treiber zur Optimierung der Grafikleistung und Kompatibilität mit Spielen und 3D-Anwendungen.</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="102"/>
+        <location filename="../ui/mirrors.py" line="105"/>
         <source>Instalar microcódigos Intel</source>
         <translation>Intel-Microcode installieren</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="104"/>
+        <location filename="../ui/mirrors.py" line="107"/>
         <source>Instala microcódigos recientes de Intel para mejorar seguridad, estabilidad y compatibilidad con CPUs Intel modernas.</source>
         <translation>Installiert aktuelle Intel-Microcodes zur Verbesserung von Sicherheit, Stabilität und Kompatibilität mit modernen Intel-CPUs.</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="97"/>
+        <location filename="../ui/mirrors.py" line="100"/>
         <source>Instalar drivers NVIDIA</source>
         <translation>NVIDIA-Treiber installieren</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="79"/>
+        <location filename="../ui/mirrors.py" line="82"/>
         <source>Canal de software</source>
         <translation>Softwarekanal</translation>
     </message>
     <message>
-        <location filename="../ui/mirrors.py" line="81"/>
+        <location filename="../ui/mirrors.py" line="84"/>
         <source>Aquí eliges el servidor desde el que se descargarán los paquetes y qué componentes adicionales se instalarán. Los repositorios no libres permiten acceder a software y firmware con licencias distintas a la base libre del sistema.</source>
         <translation>Wählen Sie den Server für den Paketdownload und die zusätzlichen Komponenten. Nicht-freie Paketquellen bieten Software und Firmware mit anderen Lizenzen als die freie Systembasis.</translation>
     </message>
@@ -1498,126 +1467,131 @@ Ziffern, Bindestriche und Unterstriche enthalten und keine Leerzeichen.</transla
     </message>
     <message>
         <location filename="../ui/partition_editor.py" line="673"/>
+        <source>No se encuentra el disco {disk}.</source>
+        <translation>Die Festplatte {disk} wurde nicht gefunden.</translation>
+    </message>
+    <message>
+        <location filename="../ui/partition_editor.py" line="674"/>
         <source>El disco es demasiado pequeño para el particionado automático.</source>
         <translation>Der Datenträger ist für die automatische Partitionierung zu klein.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="675"/>
+        <location filename="../ui/partition_editor.py" line="676"/>
         <source>Falta una partición raíz (/).</source>
         <translation>Es fehlt eine Root-Partition (/).</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="676"/>
+        <location filename="../ui/partition_editor.py" line="677"/>
         <source>La raíz (/) es demasiado pequeña: mínimo {min} GiB.</source>
         <translation>Die Root-Partition (/) ist zu klein: mindestens {min} GiB.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="677"/>
+        <location filename="../ui/partition_editor.py" line="678"/>
         <source>Falta una partición EFI (/boot/efi), también en equipos BIOS (la necesita Limine).</source>
         <translation>Es fehlt eine EFI-Partition (/boot/efi), auch bei BIOS-Rechnern (Limine benötigt sie).</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="678"/>
+        <location filename="../ui/partition_editor.py" line="679"/>
         <source>La partición EFI es demasiado pequeña (mínimo {min} MiB): guarda los kernels.</source>
         <translation>Die EFI-Partition ist zu klein (mindestens {min} MiB): Sie speichert die Kernel.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="679"/>
+        <location filename="../ui/partition_editor.py" line="680"/>
         <source>La partición EFI es justa; se recomiendan {rec} MiB o más.</source>
         <translation>Die EFI-Partition ist knapp bemessen; empfohlen sind {rec} MiB oder mehr.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="680"/>
+        <location filename="../ui/partition_editor.py" line="681"/>
         <source>En un equipo UEFI el disco {disk} debe tener tabla GPT (usa «Nueva tabla de particiones»).</source>
         <translation>Auf einem UEFI-Rechner muss der Datenträger {disk} eine GPT-Tabelle haben (verwende „Neue Partitionstabelle“).</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="681"/>
+        <location filename="../ui/partition_editor.py" line="682"/>
         <source>{disk} es GPT en modo BIOS: crea una partición «BIOS boot» de 1 MiB.</source>
         <translation>{disk} ist im BIOS-Modus GPT: Erstelle eine „BIOS boot“-Partition mit 1 MiB.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="682"/>
+        <location filename="../ui/partition_editor.py" line="683"/>
         <source>Con el cifrado LUKS solo se admiten la raíz y EFI ({dev}): déjala sin usar.</source>
         <translation>Bei LUKS-Verschlüsselung werden nur Root und EFI unterstützt ({dev}): Lasse sie unbenutzt.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="683"/>
+        <location filename="../ui/partition_editor.py" line="684"/>
         <source>{dev} está montada en {mount}. Desmóntala antes de continuar.</source>
         <translation>{dev} ist unter {mount} eingehängt. Hänge sie aus, bevor du fortfährst.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="684"/>
+        <location filename="../ui/partition_editor.py" line="685"/>
         <source>{dev} debe formatearse para el uso elegido.</source>
         <translation>{dev} muss für die gewählte Verwendung formatiert werden.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="685"/>
+        <location filename="../ui/partition_editor.py" line="686"/>
         <source>Elige el dispositivo donde instalar el cargador de arranque.</source>
         <translation>Wähle das Gerät aus, auf dem der Bootloader installiert werden soll.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="686"/>
+        <location filename="../ui/partition_editor.py" line="687"/>
         <source>El cargador no va en el mismo disco que la EFI ({disk}); en BIOS no arrancaría.</source>
         <translation>Der Bootloader liegt nicht auf demselben Datenträger wie die EFI ({disk}); im BIOS-Modus würde das System nicht starten.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="696"/>
+        <location filename="../ui/partition_editor.py" line="697"/>
         <source>No se ha detectado ningún disco.</source>
         <translation>Keine Festplatte erkannt.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="700"/>
+        <location filename="../ui/partition_editor.py" line="701"/>
         <source>El esquema de particiones es válido.</source>
         <translation>Das Partitionsschema ist gültig.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="716"/>
+        <location filename="../ui/partition_editor.py" line="717"/>
         <source>No se puede hacer eso</source>
         <translation>Das ist nicht möglich</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="833"/>
+        <location filename="../ui/partition_editor.py" line="834"/>
         <source>Cambios pendientes</source>
         <translation>Ausstehende Änderungen</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="834"/>
+        <location filename="../ui/partition_editor.py" line="835"/>
         <source>Estas herramientas escriben en el disco al momento. Los cambios pendientes del editor se descartarán. ¿Continuar?</source>
         <translation>Diese Werkzeuge schreiben sofort auf die Festplatte. Ausstehende Änderungen im Editor werden verworfen. Fortfahren?</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="844"/>
+        <location filename="../ui/partition_editor.py" line="845"/>
         <source>Elegir disco</source>
         <translation>Festplatte auswählen</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="845"/>
+        <location filename="../ui/partition_editor.py" line="846"/>
         <source>Disco:</source>
         <translation>Festplatte:</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="850"/>
+        <location filename="../ui/partition_editor.py" line="851"/>
         <source>Modo demo</source>
         <translation>Demo-Modus</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="851"/>
+        <location filename="../ui/partition_editor.py" line="852"/>
         <source>Simulación: en una instalación real se abriría el gestor de particiones.</source>
         <translation>Simulation: Bei einer echten Installation würde sich die Partitionsverwaltung öffnen.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="856"/>
+        <location filename="../ui/partition_editor.py" line="857"/>
         <source>KDE Partition Manager (partitionmanager) no está instalado.</source>
         <translation>KDE Partition Manager (partitionmanager) ist nicht installiert.</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="868"/>
+        <location filename="../ui/partition_editor.py" line="869"/>
         <source>Esperando a que cierres {tool}…</source>
         <translation>Warte darauf, dass du {tool} schließt…</translation>
     </message>
     <message>
-        <location filename="../ui/partition_editor.py" line="875"/>
+        <location filename="../ui/partition_editor.py" line="876"/>
         <source>No se pudo abrir {tool}.</source>
         <translation>{tool} konnte nicht geöffnet werden.</translation>
     </message>
@@ -1643,168 +1617,167 @@ Ziffern, Bindestriche und Unterstriche enthalten und keine Leerzeichen.</transla
 <context>
     <name>ReviewPage</name>
     <message>
-        <location filename="../ui/review_page.py" line="55"/>
+        <location filename="../ui/review_page.py" line="62"/>
         <source>Revisa antes de instalar</source>
         <translation>Vor der Installation prüfen</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="68"/>
-        <location filename="../ui/review_page.py" line="77"/>
+        <location filename="../ui/review_page.py" line="75"/>
         <source>Nueva tabla en {disk}: se borra todo el disco</source>
         <translation>Neue Tabelle auf {disk}: Die gesamte Festplatte wird gelöscht</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="70"/>
+        <location filename="../ui/review_page.py" line="77"/>
         <source>Eliminar {dev}</source>
         <translation>{dev} löschen</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="72"/>
+        <location filename="../ui/review_page.py" line="79"/>
         <source>Reducir {dev} de {old} MiB a {new} MiB</source>
         <translation>{dev} von {old} MiB auf {new} MiB verkleinern</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="75"/>
+        <location filename="../ui/review_page.py" line="82"/>
         <source>Crear {dev} ({size} MiB)</source>
         <translation>{dev} erstellen ({size} MiB)</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="80"/>
+        <location filename="../ui/review_page.py" line="85"/>
         <source>formatear</source>
         <translation>formatieren</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="80"/>
+        <location filename="../ui/review_page.py" line="85"/>
         <source>conservar datos</source>
         <translation>Daten behalten</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="87"/>
+        <location filename="../ui/review_page.py" line="92"/>
         <source>Equilibrado, junto a otro sistema</source>
         <translation>Ausgewogen, neben einem anderen System</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="88"/>
+        <location filename="../ui/review_page.py" line="93"/>
         <source>CuerdOS convivirá con tu sistema actual en el mismo disco.</source>
         <translation>CuerdOS wird auf derselben Festplatte neben deinem aktuellen System bestehen.</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="90"/>
+        <location filename="../ui/review_page.py" line="95"/>
         <source>Instalación rápida</source>
         <translation>Schnellinstallation</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="91"/>
+        <location filename="../ui/review_page.py" line="96"/>
         <source>Se prepara el disco elegido de forma automática.</source>
         <translation>Die gewählte Festplatte wird automatisch vorbereitet.</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="92"/>
+        <location filename="../ui/review_page.py" line="97"/>
         <source>Manual</source>
         <translation>Manuell</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="93"/>
+        <location filename="../ui/review_page.py" line="98"/>
         <source>Se usará el esquema de particiones que has definido.</source>
         <translation>Das von dir festgelegte Partitionsschema wird verwendet.</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="159"/>
+        <location filename="../ui/review_page.py" line="164"/>
         <source>Tipo de instalación</source>
         <translation>Installationsart</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="182"/>
+        <location filename="../ui/review_page.py" line="187"/>
         <source>Cambios en los discos</source>
         <translation>Änderungen an den Festplatten</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="191"/>
+        <location filename="../ui/review_page.py" line="196"/>
         <source>No se modificarán los discos.</source>
         <translation>Es werden keine Festplatten verändert.</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="217"/>
+        <location filename="../ui/review_page.py" line="222"/>
         <source>Nada se escribe en el disco hasta que pulses Instalar.</source>
         <translation>Es wird nichts auf die Festplatte geschrieben, bis du auf Installieren klickst.</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="226"/>
+        <location filename="../ui/review_page.py" line="231"/>
         <source>Sí</source>
         <translation>Ja</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="226"/>
+        <location filename="../ui/review_page.py" line="231"/>
         <source>No</source>
         <translation>Nein</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="232"/>
+        <location filename="../ui/review_page.py" line="237"/>
         <source>Sistema</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="233"/>
+        <location filename="../ui/review_page.py" line="238"/>
         <source>Idioma</source>
         <translation>Sprache</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="234"/>
+        <location filename="../ui/review_page.py" line="239"/>
         <source>Teclado</source>
         <translation>Tastatur</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="235"/>
+        <location filename="../ui/review_page.py" line="240"/>
         <source>Zona horaria</source>
         <translation>Zeitzone</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="237"/>
+        <location filename="../ui/review_page.py" line="242"/>
         <source>Equipo y usuario</source>
         <translation>Computer und Benutzer</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="238"/>
+        <location filename="../ui/review_page.py" line="243"/>
         <source>Nombre del equipo</source>
         <translation>Computername</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="239"/>
+        <location filename="../ui/review_page.py" line="244"/>
         <source>Usuario</source>
         <translation>Benutzer</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="241"/>
+        <location filename="../ui/review_page.py" line="246"/>
         <source>Software</source>
         <translation>Software</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="242"/>
+        <location filename="../ui/review_page.py" line="247"/>
         <source>Repositorio</source>
         <translation>Paketquelle</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="243"/>
+        <location filename="../ui/review_page.py" line="248"/>
         <source>Controlador NVIDIA</source>
         <translation>NVIDIA-Treiber</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="244"/>
+        <location filename="../ui/review_page.py" line="249"/>
         <source>Microcódigo Intel</source>
         <translation>Intel-Mikrocode</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="246"/>
+        <location filename="../ui/review_page.py" line="251"/>
         <source>Arranque y seguridad</source>
         <translation>Start und Sicherheit</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="247"/>
+        <location filename="../ui/review_page.py" line="252"/>
         <source>Cargador de arranque en</source>
         <translation>Bootloader auf</translation>
     </message>
     <message>
-        <location filename="../ui/review_page.py" line="248"/>
+        <location filename="../ui/review_page.py" line="253"/>
         <source>Cifrado LUKS</source>
         <translation>LUKS-Verschlüsselung</translation>
     </message>
@@ -1812,138 +1785,147 @@ Ziffern, Bindestriche und Unterstriche enthalten und keine Leerzeichen.</transla
 <context>
     <name>UsersPage</name>
     <message>
-        <location filename="../ui/users.py" line="214"/>
+        <location filename="../ui/users.py" line="262"/>
         <source>Nombre del equipo:</source>
         <translation>Computername:</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="215"/>
+        <location filename="../ui/users.py" line="263"/>
         <source>Nombre completo:</source>
         <translation>Vollständiger Name:</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="216"/>
+        <location filename="../ui/users.py" line="264"/>
         <source>Usuario (login):</source>
         <translation>Benutzer (Login):</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="217"/>
+        <location filename="../ui/users.py" line="265"/>
         <source>Contraseña del usuario</source>
         <translation>Benutzerpasswort</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="218"/>
+        <location filename="../ui/users.py" line="266"/>
         <source>Contraseña de root</source>
         <translation>Root-Passwort</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="222"/>
+        <location filename="../ui/users.py" line="270"/>
         <source>Disponible con SDDM, LightDM, GDM y Greetd.</source>
         <translation>Verfügbar mit SDDM, LightDM, GDM und Greetd.</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="225"/>
-        <location filename="../ui/users.py" line="227"/>
+        <location filename="../ui/users.py" line="273"/>
+        <location filename="../ui/users.py" line="275"/>
         <source>Contraseña:</source>
         <translation>Passwort:</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="230"/>
-        <location filename="../ui/users.py" line="231"/>
+        <location filename="../ui/users.py" line="278"/>
+        <location filename="../ui/users.py" line="279"/>
         <source>Contraseña</source>
         <translation>Passwort</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="232"/>
-        <location filename="../ui/users.py" line="233"/>
+        <location filename="../ui/users.py" line="280"/>
+        <location filename="../ui/users.py" line="281"/>
         <source>Repetir contraseña</source>
         <translation>Passwort wiederholen</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="236"/>
+        <location filename="../ui/users.py" line="284"/>
         <source>Las contraseñas de usuario no coinciden</source>
         <translation>Die Benutzerpasswörter stimmen nicht überein</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="239"/>
+        <location filename="../ui/users.py" line="287"/>
         <source>Las contraseñas de root no coinciden</source>
         <translation>Die Root-Passwörter stimmen nicht überein</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="243"/>
+        <location filename="../ui/users.py" line="291"/>
         <source>Usar la misma contraseña para el usuario root</source>
         <translation>Dasselbe Passwort für den root-Benutzer verwenden</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="296"/>
+        <location filename="../ui/users.py" line="386"/>
         <source>Debe repetir la contraseña</source>
         <translation>Sie müssen das Passwort wiederholen</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="302"/>
+        <location filename="../ui/users.py" line="392"/>
         <source>Las contraseñas de {ctx_user} no coinciden</source>
         <translation>Die Passwörter für {ctx_user} stimmen nicht überein</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="347"/>
-        <location filename="../ui/users.py" line="359"/>
+        <location filename="../ui/users.py" line="437"/>
+        <location filename="../ui/users.py" line="449"/>
         <source>La contraseña de usuario es obligatoria</source>
         <translation>Das Benutzerpasswort ist erforderlich</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="366"/>
+        <location filename="../ui/users.py" line="456"/>
         <source>La contraseña de root es obligatoria</source>
         <translation>Das Root-Passwort ist erforderlich</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="226"/>
-        <location filename="../ui/users.py" line="228"/>
+        <location filename="../ui/users.py" line="274"/>
+        <location filename="../ui/users.py" line="276"/>
         <source>Confirmar:</source>
         <translation>Bestätigen:</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="220"/>
+        <location filename="../ui/users.py" line="268"/>
         <source>Iniciar sesión automáticamente</source>
         <translation>Automatisch anmelden</translation>
     </message>
     <message>
-        <location filename="../ui/users.py" line="213"/>
+        <location filename="../ui/users.py" line="261"/>
         <source>Información personal</source>
         <translation>Persönliche Informationen</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="297"/>
         <source>Muy débil</source>
         <translation>Sehr schwach</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="297"/>
         <source>Débil</source>
         <translation>Schwach</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="297"/>
         <source>Aceptable</source>
         <translation>Akzeptabel</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="298"/>
         <source>Fuerte</source>
         <translation>Stark</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="298"/>
         <source>Muy fuerte</source>
         <translation>Sehr stark</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="312"/>
         <source>del usuario</source>
         <translation>des Benutzers</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="314"/>
         <source>de root</source>
         <translation>von root</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="321"/>
         <source>Contraseña débil</source>
         <translation>Schwaches Passwort</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="323"/>
         <source>La contraseña {who} es {level}. Es fácil de adivinar.
 
 ¿Desea continuar de todas formas?</source>
@@ -1952,10 +1934,12 @@ Ziffern, Bindestriche und Unterstriche enthalten und keine Leerzeichen.</transla
 Möchten Sie trotzdem fortfahren?</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="327"/>
         <source>Continuar de todas formas</source>
         <translation>Trotzdem fortfahren</translation>
     </message>
     <message>
+        <location filename="../ui/users.py" line="328"/>
         <source>Cambiar la contraseña</source>
         <translation>Passwort ändern</translation>
     </message>

@@ -59,7 +59,7 @@ The project is organized modularly for better maintenance:
 - `install/`: Contains the backend logic and scripts:
   - `install_thread.py`: `InstallWorker` class (QThread) managing the installation process.
   - `backend_install.sh`: Bash script for low-level system operations.
-  - `auto_partition.sh`: Script for automated partitioning.
+  - `apply_layout.py`: Applies the partition plan (manual editor, quick install and side-by-side modes).
 - `utils/`: Helper functions (system detection, locales).
 - `i18n/`: Translation files (`.ts` and compiled `.qm`).
 - `images/`: Contains all images used by the graphical interface.

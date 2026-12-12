@@ -63,6 +63,16 @@ def _always_format(mount):
     """La raíz y los datos del sistema no pueden reutilizar contenido antiguo."""
     return mount in ("/", "/tmp", "/var") or mount.startswith("/var/")
 
+# Tamaño de la ESP que crea el particionado automático (MiB): los drivers y el
+# initramfs de NVIDIA ocupan más espacio en /boot. Única fuente de esta regla.
+ESP_DEFAULT_MIB = 1024
+ESP_NVIDIA_MIB = 2048
+
+
+def esp_mib(nvidia=False):
+    return ESP_NVIDIA_MIB if nvidia else ESP_DEFAULT_MIB
+
+
 # Tamaños mínimos (MiB)
 EFI_MIN_MIB = 256
 EFI_RECOMMENDED_MIB = 512
@@ -427,10 +437,10 @@ class LayoutModel:
             part.fmt = bool(fmt)
 
     def autopart(self, disk_path, fs="btrfs", nvidia=False):
-        """Mismo esquema que auto_partition.sh: ESP (1 GiB, 2 GiB con NVIDIA) + raíz."""
+        """Disco entero: ESP (1 GiB, 2 GiB con NVIDIA) + raíz. Lo usan el editor y la instalación rápida."""
         d = self.disks[disk_path]
         self.new_table(disk_path, self.default_table())
-        esp = 2048 if nvidia else 1024
+        esp = esp_mib(nvidia)
         free = self.free_regions(d)
         if not free or free[0][1] - free[0][0] <= esp:
             raise ModelError("disk_too_small")

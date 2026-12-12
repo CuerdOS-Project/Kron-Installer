@@ -80,8 +80,6 @@ class ReviewPage(QWidget):
                     dev=ch["dev"], old=ch["old_mib"], new=ch["size_mib"])))
             elif op == "create":
                 lines.append(("create", self.tr("Crear {dev} ({size} MiB)").format(dev=ch["dev"], size=ch["size_mib"])))
-        if c.get("AUTOPART_DISK"):
-            lines.append(("wipe", self.tr("Nueva tabla en {disk}: se borra todo el disco").format(disk=c["AUTOPART_DISK"])))
         for p in sorted(c.get("PARTITIONS", []), key=lambda p: _natural_key(p["dev"])):
             fmt = p["format"] == "1"
             action = self.tr("formatear") if fmt else self.tr("conservar datos")

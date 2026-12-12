@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QMessageBox
 from PySide6.QtCore import QObject
 
 from utils.system_utils import SystemDetector
+from utils.partition_model import LayoutModel, ModelError
 
 
 class InstallerConfigCollector(QObject):
@@ -154,7 +155,7 @@ class InstallerConfigCollector(QObject):
                 data["LUKSPASSWORD"] = ""
             # --- Instalación rápida: el disco se particiona solo (EFI + raíz) ---
             # El particionado real lo hace el hilo de instalación, DESPUÉS de la
-            # confirmación; aquí solo se calculan los nombres que tendrán.
+            # confirmación; aquí solo se calcula el plan.
             if pag_discos.is_alongside():
                 page = pag_discos.along
                 if not page.ready:
@@ -177,13 +178,26 @@ class InstallerConfigCollector(QObject):
                         self.tr("Selecciona el disco donde instalar."),
                     )
                     return None
-                data["PARTITIONS"] = [
-                    {"dev": SystemDetector.partition_path(disk, 2), "point": "/",
-                     "fs": pag_discos.quick_fs(), "format": "1"},
-                    {"dev": SystemDetector.partition_path(disk, 1), "point": "/boot/efi",
-                     "fs": "vfat", "format": "1"},
-                ]
-                data["AUTOPART_DISK"] = disk
+                # Mismo particionado que el botón «Autoparticionar» del editor:
+                # un modelo nuevo (no toca el del editor manual) con ESP + raíz,
+                # que luego aplica install/apply_layout.py como en el modo manual.
+                editor = pag_discos.editor
+                model = LayoutModel(efi=SystemDetector.detect_efi(), demo=editor.model.demo)
+                model.load(SystemDetector.lsblk_layout())
+                try:
+                    if disk not in model.disks:
+                        raise ModelError("no_such_disk", disk=disk)
+                    model.autopart(disk, pag_discos.quick_fs(),
+                                   nvidia=SystemDetector.has_nvidia())
+                except ModelError as e:
+                    QMessageBox.warning(
+                        self.parent, self.tr("No se puede particionar"),
+                        editor.text_for(e.code, e.params))
+                    return None
+                data["PARTITIONS"] = model.partitions_config()
+                data["LAYOUT"] = model.plan()
+                data["CHANGES"] = model.changes()
+                data["AUTOPART_DISK"] = disk     # solo marca el modo «rápida» (pantalla de revisión)
                 data["BOOTLOADER"] = disk
                 return data
 

@@ -4,11 +4,14 @@ from PySide6.QtWidgets import (
 )
 from ui import styles
 from ui.title_widget import make_page_title
+from utils.system_utils import SystemDetector
 
 
 class MirrorsPage(QWidget):
     def __init__(self, sys_data):
         super().__init__()
+        self._has_nvidia = SystemDetector.has_nvidia()
+        self._was_local = True   # el mirror inicial es "ISO local"
         self.setup_ui(sys_data)
         self.translate_ui()
 
@@ -117,3 +120,10 @@ class MirrorsPage(QWidget):
         if es_local:
             self.chk_nvidia.setChecked(False)
             self.chk_intel.setChecked(False)
+            self._was_local = True
+        else:
+            # Al pasar de ISO local a un mirror de red, marcar NVIDIA si hay
+            # GPU NVIDIA. Entre mirrors de red se respeta lo que elija el usuario.
+            if self._was_local and self._has_nvidia:
+                self.chk_nvidia.setChecked(True)
+            self._was_local = False

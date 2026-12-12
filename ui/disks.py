@@ -277,7 +277,8 @@ class DisksPage(QWidget):
         self.quick_fs_desc.setText(fs_info.quick_description(self.quick_fs_combo.currentData()))
         if self.luks_check.isChecked():
             fs += " (LUKS2)"
-        rows = [("/boot/efi", "512 MiB", "VFAT"),
+        esp_size = "2 GiB" if SystemDetector.has_nvidia() else "1 GiB"
+        rows = [("/boot/efi", esp_size, "VFAT"),
                 ("/", self.tr("Resto del disco"), fs)]
         for i, row in enumerate(rows):
             for j, text in enumerate(row):

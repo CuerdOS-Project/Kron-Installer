@@ -1014,10 +1014,50 @@ install_intel_microcodes() {
     echo "Intel microcodes installed correctly"
 }
 
+# Instalación completa: instala los paquetes declarados en packages-full.txt
+# (junto a este script). Formato: nombres de xbps separados por espacios o
+# saltos de línea; '#' comenta hasta fin de línea.
+PACKAGES_FILE="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/packages-full.txt"
+
+read_full_packages() {
+    [ -r "$PACKAGES_FILE" ] || return 0
+    sed -e 's/#.*$//' "$PACKAGES_FILE" | tr -s '[:space:]' '\n' | grep -E '^[A-Za-z0-9._+-]+$' | awk '!seen[$0]++'
+}
+
+install_full_packages() {
+    local pkgs=() pkg
+    while IFS= read -r pkg; do
+        [ -n "$pkg" ] && pkgs+=("$pkg")
+    done < <(read_full_packages)
+
+    if [ "${#pkgs[@]}" -eq 0 ]; then
+        echo "Full install: no packages declared in $PACKAGES_FILE, skipping"
+        return 0
+    fi
+
+    echo "Installing full-install packages (${#pkgs[@]}): ${pkgs[*]}"
+    log_ui "PACKAGES"
+    if chroot "$TARGETDIR" xbps-install -Sy "${pkgs[@]}"; then
+        echo "Full-install packages installed correctly"
+        return 0
+    fi
+
+    # Un nombre mal escrito no debe tumbar toda la instalación: reintentar uno a uno
+    echo "WARNING: bulk install failed, retrying package by package..."
+    local failed=()
+    for pkg in "${pkgs[@]}"; do
+        chroot "$TARGETDIR" xbps-install -Sy "$pkg" || failed+=("$pkg")
+    done
+    if [ "${#failed[@]}" -gt 0 ]; then
+        echo "WARNING: could not install: ${failed[*]}"
+    fi
+}
+
 install_extra_software() {
     local update=$(get_option UPDATE)
     local nvidia=$(get_option NVIDIA)
     local intel=$(get_option INTEL)
+    local full=$(get_option FULLINSTALL)
 
     if [ "$update" = "1" ]; then
         update_system
@@ -1028,6 +1068,10 @@ install_extra_software() {
 
         if [ "$intel" = "1" ]; then
             install_intel_microcodes
+        fi
+
+        if [ "$full" = "1" ]; then
+            install_full_packages
         fi
     else
         echo "Offline installer: the system will not be updated"

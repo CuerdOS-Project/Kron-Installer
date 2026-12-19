@@ -137,6 +137,8 @@ class InstallerConfigCollector(QObject):
             data["UPDATE"] = "0" if mirror_key == "Local" else ("1" if self.system_data.get("net", True) else "0")
             data["NVIDIA"] = "1" if pag_mirrors.chk_nvidia.isChecked() else "0"
             data["INTEL"] = "1" if pag_mirrors.chk_intel.isChecked() else "0"
+            # Instalación completa: instala los paquetes de install/packages-full.txt
+            data["FULLINSTALL"] = "1" if (pag_mirrors.is_full() and data["UPDATE"] == "1") else "0"
 
             # --- 4. Discos ---
             pag_discos = self.paginas["discos"]

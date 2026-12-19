@@ -564,6 +564,7 @@ class InstallationPage(QWidget):
             "NON-FREE": self.tr("Configurando repositorios de software propietario."),
             "NVIDIA": self.tr("Instalando controladores NVIDIA..."),
             "INTEL": self.tr("Instalando microcódigos de Intel..."),
+            "PACKAGES": self.tr("Instalando paquetes de la instalación completa..."),
             "USER_CONFIG": self.tr("Creando usuarios y contraseñas..."),
             "GRUB_INSTALL": self.tr("Instalando el cargador de arranque..."),
             "BOOTLOADER": self.tr("Instalando el cargador de arranque..."),

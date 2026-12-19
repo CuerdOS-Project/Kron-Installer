@@ -578,6 +578,10 @@ Todo el sistema (incluido /home) vivirá dentro del contenedor cifrado, sin usar
 <context>
     <name>InstallationPage</name>
     <message>
+        <source>Instalando paquetes de la instalación completa...</source>
+        <translation>전체 설치 패키지를 설치하는 중...</translation>
+    </message>
+    <message>
         <location filename="../ui/installation.py" line="543"/>
         <source>Realizando tareas del sistema...</source>
         <translation>시스템 작업 수행 중...</translation>
@@ -1050,6 +1054,34 @@ numeros, guiones y guiones bajos, y no puede contener espacios.</source>
 </context>
 <context>
     <name>MirrorsPage</name>
+    <message>
+        <source>Tipo de instalación</source>
+        <translation>설치 유형</translation>
+    </message>
+    <message>
+        <source>Mínima</source>
+        <translation>최소</translation>
+    </message>
+    <message>
+        <source>Completa</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Mínima: instala solo el sistema base. Completa: además instala el software adicional incluido con el instalador.</source>
+        <translation>최소: 기본 시스템만 설치합니다. 전체: 설치 프로그램에 포함된 추가 소프트웨어도 함께 설치합니다.</translation>
+    </message>
+    <message>
+        <source>Además del sistema base, se descargará e instalará el conjunto de software adicional que incluye CuerdOS.</source>
+        <translation>기본 시스템 외에 CuerdOS에 포함된 추가 소프트웨어 모음을 다운로드하여 설치합니다.</translation>
+    </message>
+    <message>
+        <source>Solo se instala el sistema base, sin paquetes adicionales.</source>
+        <translation>기본 시스템만 설치하며 추가 패키지는 설치하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>La instalación completa descarga software adicional, así que necesita un servidor de red. Elige un mirror distinto de «ISO local».</source>
+        <translation>전체 설치는 추가 소프트웨어를 다운로드하므로 네트워크 서버가 필요합니다. &apos;로컬 ISO&apos;가 아닌 미러를 선택하세요.</translation>
+    </message>
     <message>
         <location filename="../ui/mirrors.py" line="87"/>
         <source>Servidor de descarga (mirror)</source>
@@ -1616,6 +1648,10 @@ numeros, guiones y guiones bajos, y no puede contener espacios.</source>
 </context>
 <context>
     <name>ReviewPage</name>
+    <message>
+        <source>Instalación completa</source>
+        <translation>전체 설치</translation>
+    </message>
     <message>
         <location filename="../ui/review_page.py" line="62"/>
         <source>Revisa antes de instalar</source>

@@ -26,10 +26,11 @@ class InstallWorker(QThread):
         "COPY":            (8, 70, "copy"),
         "REGIONAL_CONFIG": (70, 73, "instant"),
         "MIRROR":          (73, 74, "instant"),
-        "UPDATE_DOWNLOAD": (74, 84, "indeterminate"),
-        "UPDATE_INSTALL":  (84, 88, "indeterminate"),
-        "NVIDIA":          (88, 89, "indeterminate"),
-        "INTEL":           (89, 90, "indeterminate"),
+        "UPDATE_DOWNLOAD": (74, 82, "indeterminate"),
+        "UPDATE_INSTALL":  (82, 85, "indeterminate"),
+        "NVIDIA":          (85, 86, "indeterminate"),
+        "INTEL":           (86, 87, "indeterminate"),
+        "PACKAGES":        (87, 90, "indeterminate"),   # instalación completa
         "USER_CONFIG":     (90, 94, "instant"),
         "GRUB_INSTALL":    (94, 99, "instant"),   # alias histórico del backend
         "BOOTLOADER":      (94, 99, "instant"),   # nombre real: Limine
@@ -43,6 +44,7 @@ class InstallWorker(QThread):
         "COPY": 2,
         "REGIONAL_CONFIG": 3, "MIRROR": 3,
         "UPDATE_DOWNLOAD": 4, "UPDATE_INSTALL": 4, "NVIDIA": 4, "INTEL": 4,
+        "PACKAGES": 4,
         "USER_CONFIG": 5,
         "GRUB_INSTALL": 6, "BOOTLOADER": 6,
         "FINISH": 7, "DONE": 7,
@@ -162,6 +164,7 @@ class InstallWorker(QThread):
             ("REGIONAL_CONFIG", 0.4, None),
             ("UPDATE_DOWNLOAD", 1.4, None),  # ejercita la barra indeterminada
             ("UPDATE_INSTALL", 1.2, None),
+            *([("PACKAGES", 1.2, None)] if self.config_data.get("FULLINSTALL") == "1" else []),
             ("USER_CONFIG", 0.4, None),
             ("BOOTLOADER", 0.6, None),
             ("FINISH", 0.3, None),

@@ -578,6 +578,10 @@ Todo o sistema (incluído /home) vivirá dentro do contedor cifrado, sen usar as
 <context>
     <name>InstallationPage</name>
     <message>
+        <source>Instalando paquetes de la instalación completa...</source>
+        <translation>Instalando os paquetes da instalación completa...</translation>
+    </message>
+    <message>
         <location filename="../ui/installation.py" line="543"/>
         <source>Realizando tareas del sistema...</source>
         <translation>Realizando tarefas do sistema...</translation>
@@ -1050,6 +1054,34 @@ números, guións e guións baixos, e non pode conter espazos.</translation>
 </context>
 <context>
     <name>MirrorsPage</name>
+    <message>
+        <source>Tipo de instalación</source>
+        <translation>Tipo de instalación</translation>
+    </message>
+    <message>
+        <source>Mínima</source>
+        <translation>Mínima</translation>
+    </message>
+    <message>
+        <source>Completa</source>
+        <translation>Completa</translation>
+    </message>
+    <message>
+        <source>Mínima: instala solo el sistema base. Completa: además instala el software adicional incluido con el instalador.</source>
+        <translation>Mínima: instala só o sistema base. Completa: instala ademais o software adicional incluído co instalador.</translation>
+    </message>
+    <message>
+        <source>Además del sistema base, se descargará e instalará el conjunto de software adicional que incluye CuerdOS.</source>
+        <translation>Ademais do sistema base, descargarase e instalarase o conxunto de software adicional que inclúe CuerdOS.</translation>
+    </message>
+    <message>
+        <source>Solo se instala el sistema base, sin paquetes adicionales.</source>
+        <translation>Só se instala o sistema base, sen paquetes adicionais.</translation>
+    </message>
+    <message>
+        <source>La instalación completa descarga software adicional, así que necesita un servidor de red. Elige un mirror distinto de «ISO local».</source>
+        <translation>A instalación completa descarga software adicional, así que precisa un servidor de rede. Escolle un mirror distinto de «ISO local».</translation>
+    </message>
     <message>
         <location filename="../ui/mirrors.py" line="87"/>
         <source>Servidor de descarga (mirror)</source>
@@ -1616,6 +1648,10 @@ números, guións e guións baixos, e non pode conter espazos.</translation>
 </context>
 <context>
     <name>ReviewPage</name>
+    <message>
+        <source>Instalación completa</source>
+        <translation>Instalación completa</translation>
+    </message>
     <message>
         <location filename="../ui/review_page.py" line="62"/>
         <source>Revisa antes de instalar</source>

@@ -578,6 +578,10 @@ Tüm sistem (/home dahil) şifreli kapsayıcının içinde yer alacak; ayrı Hom
 <context>
     <name>InstallationPage</name>
     <message>
+        <source>Instalando paquetes de la instalación completa...</source>
+        <translation>Tam kurulum paketleri kuruluyor...</translation>
+    </message>
+    <message>
         <location filename="../ui/installation.py" line="543"/>
         <source>Realizando tareas del sistema...</source>
         <translation>Sistem görevleri gerçekleştiriliyor...</translation>
@@ -1050,6 +1054,34 @@ rakam, tire ve alt çizgi içerebilir; boşluk içeremez.</translation>
 </context>
 <context>
     <name>MirrorsPage</name>
+    <message>
+        <source>Tipo de instalación</source>
+        <translation>Kurulum türü</translation>
+    </message>
+    <message>
+        <source>Mínima</source>
+        <translation>Minimal</translation>
+    </message>
+    <message>
+        <source>Completa</source>
+        <translation>Tam</translation>
+    </message>
+    <message>
+        <source>Mínima: instala solo el sistema base. Completa: además instala el software adicional incluido con el instalador.</source>
+        <translation>Minimal: yalnızca temel sistemi kurar. Tam: ayrıca kurulum programıyla birlikte gelen ek yazılımları da kurar.</translation>
+    </message>
+    <message>
+        <source>Además del sistema base, se descargará e instalará el conjunto de software adicional que incluye CuerdOS.</source>
+        <translation>Temel sisteme ek olarak, CuerdOS ile gelen ek yazılım seti indirilip kurulacak.</translation>
+    </message>
+    <message>
+        <source>Solo se instala el sistema base, sin paquetes adicionales.</source>
+        <translation>Yalnızca temel sistem kurulur, ek paket kurulmaz.</translation>
+    </message>
+    <message>
+        <source>La instalación completa descarga software adicional, así que necesita un servidor de red. Elige un mirror distinto de «ISO local».</source>
+        <translation>Tam kurulum ek yazılım indirdiği için bir ağ sunucusu gerektirir. «Yerel ISO» dışında bir yansı seçin.</translation>
+    </message>
     <message>
         <location filename="../ui/mirrors.py" line="87"/>
         <source>Servidor de descarga (mirror)</source>
@@ -1616,6 +1648,10 @@ rakam, tire ve alt çizgi içerebilir; boşluk içeremez.</translation>
 </context>
 <context>
     <name>ReviewPage</name>
+    <message>
+        <source>Instalación completa</source>
+        <translation>Tam kurulum</translation>
+    </message>
     <message>
         <location filename="../ui/review_page.py" line="62"/>
         <source>Revisa antes de instalar</source>

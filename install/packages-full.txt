@@ -1,0 +1,20 @@
+# Kron Installer - lista de paquetes de la instalación COMPLETA
+#
+# Forma parte del código del instalador: la mantiene quien empaqueta Kron /
+# CuerdOS, no el usuario final. Se lee en el backend (backend_install.sh)
+# solo cuando en la pestaña «Canal de software» se elige «Completa». En la
+# instalación mínima no se usa.
+#
+# Formato:
+#   - Un paquete (nombre de xbps) por línea, o varios separados por espacios.
+#   - Las líneas que empiezan por # y las líneas vacías se ignoran.
+#   - También se puede comentar al final de una línea:  firefox  # navegador
+#   - Se instalan con "xbps-install" desde el mirror elegido, por lo que
+#     requiere red (no se aplica con «ISO local»).
+#   - Si un paquete no existe, se avisa en el log y se continúa con el resto.
+#
+# Paquetes (añadir aquí; ejemplos comentados):
+# firefox
+# libreoffice
+# vlc
+# git

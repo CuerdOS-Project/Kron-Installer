@@ -24,6 +24,7 @@ It allows you to configure partitions, user, system language, keyboard layout, a
   - System language (locale) and timezone selection.
   - Keyboard layout (keymap) selection.
   - Software repository (Mirrors) selection.
+  - Installation type switch (Minimal / Full). Full also installs the extra package set shipped with the installer, declared in `install/packages-full.txt` (maintained as part of the installer's code, not edited by end users; one package per line, `#` for comments). It needs a network mirror.
   - Optional: Non-free drivers (NVIDIA, Intel microcode).
 - **Installation Process**:
   - **Non-blocking installation**: Uses a threaded backend (`InstallWorker`) to keep the UI responsive.

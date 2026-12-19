@@ -245,6 +245,7 @@ class ReviewPage(QWidget):
             ]),
             self._card("network-server", self.tr("Software"), [
                 (self.tr("Repositorio"), config.get("MIRROR")),
+                (self.tr("Instalación completa"), flag("FULLINSTALL")),
                 (self.tr("Controlador NVIDIA"), flag("NVIDIA")),
                 (self.tr("Microcódigo Intel"), flag("INTEL")),
             ]),

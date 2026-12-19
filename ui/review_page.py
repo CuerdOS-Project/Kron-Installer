@@ -247,7 +247,6 @@ class ReviewPage(QWidget):
                 (self.tr("Repositorio"), config.get("MIRROR")),
                 (self.tr("Instalación completa"), flag("FULLINSTALL")),
                 (self.tr("Controlador NVIDIA"), flag("NVIDIA")),
-                (self.tr("Microcódigo Intel"), flag("INTEL")),
             ]),
             self._card("power", self.tr("Arranque y seguridad"), [
                 (self.tr("Cargador de arranque en"), config.get("BOOTLOADER")),

@@ -662,11 +662,6 @@ Todo o sistema (incluindo /home) viverá dentro do contêiner criptografado, sem
         <translation>Instalando drivers NVIDIA...</translation>
     </message>
     <message>
-        <location filename="../ui/installation.py" line="566"/>
-        <source>Instalando microcódigos de Intel...</source>
-        <translation>Instalando microcódigos da Intel...</translation>
-    </message>
-    <message>
         <location filename="../ui/installation.py" line="567"/>
         <source>Creando usuarios y contraseñas...</source>
         <translation>Criando usuários e senhas...</translation>
@@ -1126,16 +1121,6 @@ números, hifens e sublinhados, e não pode conter espaços.</translation>
         <location filename="../ui/mirrors.py" line="102"/>
         <source>Instala los drivers propietarios de NVIDIA, optimizando el rendimiento gráfico y la compatibilidad con juegos y aplicaciones 3D.</source>
         <translation>Instala os drivers proprietários da NVIDIA, otimizando o desempenho gráfico e a compatibilidade com jogos e aplicativos 3D.</translation>
-    </message>
-    <message>
-        <location filename="../ui/mirrors.py" line="105"/>
-        <source>Instalar microcódigos Intel</source>
-        <translation>Instalar microcódigos Intel</translation>
-    </message>
-    <message>
-        <location filename="../ui/mirrors.py" line="107"/>
-        <source>Instala microcódigos recientes de Intel para mejorar seguridad, estabilidad y compatibilidad con CPUs Intel modernas.</source>
-        <translation>Instala microcódigos recentes da Intel para melhorar a segurança, estabilidade e compatibilidade com CPUs Intel modernas.</translation>
     </message>
     <message>
         <location filename="../ui/mirrors.py" line="100"/>
@@ -1796,11 +1781,6 @@ números, hifens e sublinhados, e não pode conter espaços.</translation>
         <location filename="../ui/review_page.py" line="248"/>
         <source>Controlador NVIDIA</source>
         <translation>Driver NVIDIA</translation>
-    </message>
-    <message>
-        <location filename="../ui/review_page.py" line="249"/>
-        <source>Microcódigo Intel</source>
-        <translation>Microcódigo Intel</translation>
     </message>
     <message>
         <location filename="../ui/review_page.py" line="251"/>

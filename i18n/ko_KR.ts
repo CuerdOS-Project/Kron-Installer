@@ -662,11 +662,6 @@ Todo el sistema (incluido /home) vivirá dentro del contenedor cifrado, sin usar
         <translation>NVIDIA 드라이버 설치 중...</translation>
     </message>
     <message>
-        <location filename="../ui/installation.py" line="566"/>
-        <source>Instalando microcódigos de Intel...</source>
-        <translation>Intel 마이크로코드 설치 중...</translation>
-    </message>
-    <message>
         <location filename="../ui/installation.py" line="567"/>
         <source>Creando usuarios y contraseñas...</source>
         <translation>사용자 및 비밀번호 생성 중...</translation>
@@ -1126,16 +1121,6 @@ numeros, guiones y guiones bajos, y no puede contener espacios.</source>
         <location filename="../ui/mirrors.py" line="102"/>
         <source>Instala los drivers propietarios de NVIDIA, optimizando el rendimiento gráfico y la compatibilidad con juegos y aplicaciones 3D.</source>
         <translation>NVIDIA 독점 드라이버를 설치하여 그래픽 성능과 게임 및 3D 애플리케이션과의 호환성을 최적화합니다.</translation>
-    </message>
-    <message>
-        <location filename="../ui/mirrors.py" line="105"/>
-        <source>Instalar microcódigos Intel</source>
-        <translation>Intel 마이크로코드 설치</translation>
-    </message>
-    <message>
-        <location filename="../ui/mirrors.py" line="107"/>
-        <source>Instala microcódigos recientes de Intel para mejorar seguridad, estabilidad y compatibilidad con CPUs Intel modernas.</source>
-        <translation>최신 Intel 마이크로코드를 설치하여 보안, 안정성 및 최신 Intel CPU와의 호환성을 향상시킵니다.</translation>
     </message>
     <message>
         <location filename="../ui/mirrors.py" line="100"/>
@@ -1796,11 +1781,6 @@ numeros, guiones y guiones bajos, y no puede contener espacios.</source>
         <location filename="../ui/review_page.py" line="248"/>
         <source>Controlador NVIDIA</source>
         <translation>NVIDIA 드라이버</translation>
-    </message>
-    <message>
-        <location filename="../ui/review_page.py" line="249"/>
-        <source>Microcódigo Intel</source>
-        <translation>Intel 마이크로코드</translation>
     </message>
     <message>
         <location filename="../ui/review_page.py" line="251"/>

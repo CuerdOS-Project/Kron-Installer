@@ -138,19 +138,20 @@ class MirrorsPage(QWidget):
         software_card_layout.addWidget(self.software_title)
 
         self.chk_nvidia = QCheckBox()
-        self.chk_intel = QCheckBox()
 
         self.chk_nvidia.setEnabled(False)
-        self.chk_intel.setEnabled(False)
 
         self.mirror_combo.currentIndexChanged.connect(self._actualizar_fuente)
 
         software_card_layout.addWidget(self.chk_nvidia)
-        software_card_layout.addSpacing(4)
-        software_card_layout.addWidget(self.chk_intel)
-        software_card_layout.addStretch()
 
-        main_layout.addWidget(software_card, 1)
+        # La opción solo aparece si hay GPU NVIDIA; si no, se oculta la tarjeta entera.
+        self.chk_nvidia.setVisible(self._has_nvidia)
+        self.software_card = software_card
+        software_card.setVisible(self._has_nvidia)
+
+        main_layout.addWidget(software_card)
+        main_layout.addStretch(1)
 
     def translate_ui(self):
         self.titl.setText(self.tr("Canal de software"))
@@ -182,11 +183,6 @@ class MirrorsPage(QWidget):
             "Instala los drivers propietarios de NVIDIA, optimizando el rendimiento "
             "gráfico y la compatibilidad con juegos y aplicaciones 3D."
         ))
-        self.chk_intel.setText(self.tr("Instalar microcódigos Intel"))
-        self.chk_intel.setToolTip(self.tr(
-            "Instala microcódigos recientes de Intel para mejorar seguridad, "
-            "estabilidad y compatibilidad con CPUs Intel modernas."
-        ))
         self.mirror_combo.blockSignals(False)
         self._actualizar_fuente(self.mirror_combo.currentIndex())
         self._actualizar_modo()
@@ -213,13 +209,11 @@ class MirrorsPage(QWidget):
         es_local = self.mirror_combo.currentData() == "Local"
 
         self.chk_nvidia.setEnabled(not es_local)
-        self.chk_intel.setEnabled(not es_local)
         self.mode_switch.setEnabled(not es_local)
 
         if es_local:
             self.mode_switch.setChecked(False)
             self.chk_nvidia.setChecked(False)
-            self.chk_intel.setChecked(False)
             self._was_local = True
         else:
             # Al pasar de ISO local a un mirror de red, marcar NVIDIA si hay

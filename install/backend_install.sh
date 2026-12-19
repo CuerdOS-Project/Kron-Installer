@@ -1007,13 +1007,6 @@ install_nvidia_driver() {
     fi
 }
 
-install_intel_microcodes() {
-    echo "Installing Intel microcode..."
-    log_ui "INTEL"
-    chroot "$TARGETDIR" xbps-install -Sy intel-ucode || die "Failure when installing Intel microcode"
-    echo "Intel microcodes installed correctly"
-}
-
 # Instalación completa: instala los paquetes declarados en packages-full.txt
 # (junto a este script). Formato: nombres de xbps separados por espacios o
 # saltos de línea; '#' comenta hasta fin de línea.
@@ -1056,7 +1049,6 @@ install_full_packages() {
 install_extra_software() {
     local update=$(get_option UPDATE)
     local nvidia=$(get_option NVIDIA)
-    local intel=$(get_option INTEL)
     local full=$(get_option FULLINSTALL)
 
     if [ "$update" = "1" ]; then
@@ -1064,10 +1056,6 @@ install_extra_software() {
 
         if [ "$nvidia" = "1" ]; then
             install_nvidia_driver
-        fi
-
-        if [ "$intel" = "1" ]; then
-            install_intel_microcodes
         fi
 
         if [ "$full" = "1" ]; then

@@ -662,11 +662,6 @@ Todo el sistema (incluido /home) vivirá dentro del contenedor cifrado, sin usar
         <translation>NVIDIA ドライバーをインストール中...</translation>
     </message>
     <message>
-        <location filename="../ui/installation.py" line="566"/>
-        <source>Instalando microcódigos de Intel...</source>
-        <translation>Intel マイクロコードをインストールしています...</translation>
-    </message>
-    <message>
         <location filename="../ui/installation.py" line="567"/>
         <source>Creando usuarios y contraseñas...</source>
         <translation>ユーザーとパスワードを作成しています...</translation>
@@ -1126,16 +1121,6 @@ numeros, guiones y guiones bajos, y no puede contener espacios.</source>
         <location filename="../ui/mirrors.py" line="102"/>
         <source>Instala los drivers propietarios de NVIDIA, optimizando el rendimiento gráfico y la compatibilidad con juegos y aplicaciones 3D.</source>
         <translation>NVIDIA の独自ドライバーをインストールし、グラフィック性能とゲームや3Dアプリとの互換性を最適化します。</translation>
-    </message>
-    <message>
-        <location filename="../ui/mirrors.py" line="105"/>
-        <source>Instalar microcódigos Intel</source>
-        <translation>Intel マイクロコードをインストール</translation>
-    </message>
-    <message>
-        <location filename="../ui/mirrors.py" line="107"/>
-        <source>Instala microcódigos recientes de Intel para mejorar seguridad, estabilidad y compatibilidad con CPUs Intel modernas.</source>
-        <translation>最新の Intel マイクロコードをインストールし、最新の Intel CPU とのセキュリティ、安定性、互換性を向上させます。</translation>
     </message>
     <message>
         <location filename="../ui/mirrors.py" line="100"/>
@@ -1796,11 +1781,6 @@ numeros, guiones y guiones bajos, y no puede contener espacios.</source>
         <location filename="../ui/review_page.py" line="248"/>
         <source>Controlador NVIDIA</source>
         <translation>NVIDIA ドライバー</translation>
-    </message>
-    <message>
-        <location filename="../ui/review_page.py" line="249"/>
-        <source>Microcódigo Intel</source>
-        <translation>Intel マイクロコード</translation>
     </message>
     <message>
         <location filename="../ui/review_page.py" line="251"/>

@@ -28,8 +28,7 @@ class InstallWorker(QThread):
         "MIRROR":          (73, 74, "instant"),
         "UPDATE_DOWNLOAD": (74, 82, "indeterminate"),
         "UPDATE_INSTALL":  (82, 85, "indeterminate"),
-        "NVIDIA":          (85, 86, "indeterminate"),
-        "INTEL":           (86, 87, "indeterminate"),
+        "NVIDIA":          (85, 87, "indeterminate"),
         "PACKAGES":        (87, 90, "indeterminate"),   # instalación completa
         "USER_CONFIG":     (90, 94, "instant"),
         "GRUB_INSTALL":    (94, 99, "instant"),   # alias histórico del backend
@@ -43,7 +42,7 @@ class InstallWorker(QThread):
         "INIT": 1, "CREATE_FS": 1,
         "COPY": 2,
         "REGIONAL_CONFIG": 3, "MIRROR": 3,
-        "UPDATE_DOWNLOAD": 4, "UPDATE_INSTALL": 4, "NVIDIA": 4, "INTEL": 4,
+        "UPDATE_DOWNLOAD": 4, "UPDATE_INSTALL": 4, "NVIDIA": 4,
         "PACKAGES": 4,
         "USER_CONFIG": 5,
         "GRUB_INSTALL": 6, "BOOTLOADER": 6,
@@ -83,7 +82,7 @@ class InstallWorker(QThread):
         self._current_token = None
 
         # Total de fases visible en el label: sin actualizaciones la fase 4
-        # (UPDATE/NVIDIA/INTEL) no ocurre y el total baja a 6.
+        # (UPDATE/NVIDIA) no ocurre y el total baja a 6.
         self._total_phases = 7 if (
             self.demo or str(config_data.get("UPDATE", "0")) == "1"
         ) else 6

@@ -662,11 +662,6 @@ Das gesamte System (einschließlich /home) liegt innerhalb des verschlüsselten 
         <translation>NVIDIA-Treiber werden installiert...</translation>
     </message>
     <message>
-        <location filename="../ui/installation.py" line="566"/>
-        <source>Instalando microcódigos de Intel...</source>
-        <translation>Intel-Microcode wird installiert...</translation>
-    </message>
-    <message>
         <location filename="../ui/installation.py" line="567"/>
         <source>Creando usuarios y contraseñas...</source>
         <translation>Benutzer und Passwörter werden erstellt...</translation>
@@ -1126,16 +1121,6 @@ Ziffern, Bindestriche und Unterstriche enthalten und keine Leerzeichen.</transla
         <location filename="../ui/mirrors.py" line="102"/>
         <source>Instala los drivers propietarios de NVIDIA, optimizando el rendimiento gráfico y la compatibilidad con juegos y aplicaciones 3D.</source>
         <translation>Installiert die proprietären NVIDIA-Treiber zur Optimierung der Grafikleistung und Kompatibilität mit Spielen und 3D-Anwendungen.</translation>
-    </message>
-    <message>
-        <location filename="../ui/mirrors.py" line="105"/>
-        <source>Instalar microcódigos Intel</source>
-        <translation>Intel-Microcode installieren</translation>
-    </message>
-    <message>
-        <location filename="../ui/mirrors.py" line="107"/>
-        <source>Instala microcódigos recientes de Intel para mejorar seguridad, estabilidad y compatibilidad con CPUs Intel modernas.</source>
-        <translation>Installiert aktuelle Intel-Microcodes zur Verbesserung von Sicherheit, Stabilität und Kompatibilität mit modernen Intel-CPUs.</translation>
     </message>
     <message>
         <location filename="../ui/mirrors.py" line="100"/>
@@ -1796,11 +1781,6 @@ Ziffern, Bindestriche und Unterstriche enthalten und keine Leerzeichen.</transla
         <location filename="../ui/review_page.py" line="248"/>
         <source>Controlador NVIDIA</source>
         <translation>NVIDIA-Treiber</translation>
-    </message>
-    <message>
-        <location filename="../ui/review_page.py" line="249"/>
-        <source>Microcódigo Intel</source>
-        <translation>Intel-Mikrocode</translation>
     </message>
     <message>
         <location filename="../ui/review_page.py" line="251"/>

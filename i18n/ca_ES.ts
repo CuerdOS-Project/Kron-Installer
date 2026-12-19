@@ -662,11 +662,6 @@ Tot el sistema (inclòs /home) viurà dins del contenidor xifrat, sense usar les
         <translation>Instal·lant controladors NVIDIA...</translation>
     </message>
     <message>
-        <location filename="../ui/installation.py" line="566"/>
-        <source>Instalando microcódigos de Intel...</source>
-        <translation>Instal·lant microcodis d&apos;Intel...</translation>
-    </message>
-    <message>
         <location filename="../ui/installation.py" line="567"/>
         <source>Creando usuarios y contraseñas...</source>
         <translation>Creant usuaris i contrasenyes...</translation>
@@ -1126,16 +1121,6 @@ números, guions i guions baixos, i no pot contenir espais.</translation>
         <location filename="../ui/mirrors.py" line="102"/>
         <source>Instala los drivers propietarios de NVIDIA, optimizando el rendimiento gráfico y la compatibilidad con juegos y aplicaciones 3D.</source>
         <translation>Instal·la els controladors propietaris d&apos;NVIDIA, optimitzant el rendiment gràfic i la compatibilitat amb jocs i aplicacions 3D.</translation>
-    </message>
-    <message>
-        <location filename="../ui/mirrors.py" line="105"/>
-        <source>Instalar microcódigos Intel</source>
-        <translation>Instal·lar microcodis Intel</translation>
-    </message>
-    <message>
-        <location filename="../ui/mirrors.py" line="107"/>
-        <source>Instala microcódigos recientes de Intel para mejorar seguridad, estabilidad y compatibilidad con CPUs Intel modernas.</source>
-        <translation>Instal·la microcodis recents d&apos;Intel per millorar la seguretat, l&apos;estabilitat i la compatibilitat amb CPU Intel modernes.</translation>
     </message>
     <message>
         <location filename="../ui/mirrors.py" line="100"/>
@@ -1796,11 +1781,6 @@ números, guions i guions baixos, i no pot contenir espais.</translation>
         <location filename="../ui/review_page.py" line="248"/>
         <source>Controlador NVIDIA</source>
         <translation>Controlador NVIDIA</translation>
-    </message>
-    <message>
-        <location filename="../ui/review_page.py" line="249"/>
-        <source>Microcódigo Intel</source>
-        <translation>Microcodi Intel</translation>
     </message>
     <message>
         <location filename="../ui/review_page.py" line="251"/>

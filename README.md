@@ -25,7 +25,7 @@ It allows you to configure partitions, user, system language, keyboard layout, a
   - Keyboard layout (keymap) selection.
   - Software repository (Mirrors) selection.
   - Installation type switch (Minimal / Full). Full also installs the extra package set shipped with the installer, declared in `install/packages-full.txt` (maintained as part of the installer's code, not edited by end users; one package per line, `#` for comments). It needs a network mirror.
-  - Optional: Non-free drivers (NVIDIA, Intel microcode).
+  - Optional: Non-free drivers (NVIDIA).
 - **Installation Process**:
   - **Non-blocking installation**: Uses a threaded backend (`InstallWorker`) to keep the UI responsive.
   - **Honest Progress Bar**: Phase-weighted progress (Calamares-style). The copy phase reports **real byte progress** via `tar` checkpoints; package updates use an indeterminate (pulsing) bar plus a "Phase X of Y" counter. The bar is monotonic and never goes backwards.

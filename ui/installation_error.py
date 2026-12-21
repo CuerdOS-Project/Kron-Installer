@@ -164,9 +164,6 @@ class InstallationErrorPage(QWidget):
         b.clicked.connect(slot)
         return b
 
-    def showEvent(self, event):
-        super().showEvent(event)
-        reveal([*self._side_items, self._log_col], delay=450, step=90)
 
     def translate_ui(self):
         self.titl.setText(self.tr("Instalación fallida"))

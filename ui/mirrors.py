@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
 from ui import styles
 from ui.title_widget import make_page_title
 from utils.system_utils import SystemDetector
+from ui.combo import SafeComboBox as QComboBox  # popup dentro de la ventana (ver ui/combo.py)
 
 
 class MirrorsPage(QWidget):

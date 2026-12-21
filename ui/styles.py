@@ -566,7 +566,7 @@ def global_stylesheet(assets_dir=None, density=None):
     }
 
     /* Desplegable */
-    QComboBox QAbstractItemView {
+    QComboBox QAbstractItemView, QListView#comboPopup {
         background-color: #2a312d;
         color: #e6f1ea;
         border: 1px solid #3a4a42;
@@ -575,16 +575,16 @@ def global_stylesheet(assets_dir=None, density=None):
         outline: none;
     }
 
-    QComboBox QAbstractItemView::item {
+    QComboBox QAbstractItemView::item, QListView#comboPopup::item {
         padding: 6px 12px;
         min-height: 28px;
     }
 
-    QComboBox QAbstractItemView::item:hover {
+    QComboBox QAbstractItemView::item:hover, QListView#comboPopup::item:hover {
         background-color: #323b36;
     }
 
-    QComboBox QAbstractItemView::item:selected {
+    QComboBox QAbstractItemView::item:selected, QListView#comboPopup::item:selected {
         background-color: #3e5f4a;
         color: #ffffff;
     }

@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHBoxLayout, QComboBox, QSizePolicy
-from PySide6.QtGui import QIcon
-from PySide6.QtCore import QSize
+from PySide6.QtGui import QIcon, QPixmap, QPainter
+from PySide6.QtSvg import QSvgRenderer
+from PySide6.QtCore import QSize, QRectF
 from PySide6.QtCore import (
     Qt, Signal, QPropertyAnimation, QParallelAnimationGroup, QEasingCurve,
 )
@@ -8,6 +9,7 @@ from PySide6.QtWidgets import QGraphicsOpacityEffect, QPushButton
 import os
 
 from ui import icons, ux
+from ui.combo import SafeComboBox as QComboBox  # popup dentro de la ventana (ver ui/combo.py)
 
 
 class WelcomePage(QWidget):
@@ -28,10 +30,23 @@ class WelcomePage(QWidget):
         dpr = self.devicePixelRatioF()
         w = max(1, int(ux.logo_width(self.width(), self.height())))
         h = max(1, int(w / ux.LOGO_ASPECT))
-        pm = QIcon(self._logo_path).pixmap(QSize(int(w * dpr), int(h * dpr)))
+        # Con escalas fraccionarias (1.25, 1.5...) el QLabel con politica
+        # Ignored colapsaba a ~1 px de alto y el logo se veia como una linea.
+        # Se fija el tamaño logico del label al del logo.
+        self._logo.setFixedSize(w, h)
+        # QIcon.pixmap() ya multiplica por el factor de escala de Qt 6, lo que
+        # duplicaba la escala (logo recortado a 1.25/1.5). Se renderiza el SVG
+        # directamente a tamaño fisico exacto.
+        renderer = QSvgRenderer(self._logo_path)
+        pw, ph = max(1, round(w * dpr)), max(1, round(h * dpr))
+        pm = QPixmap(pw, ph)
+        pm.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pm)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        renderer.render(painter, QRectF(0, 0, pw, ph))
+        painter.end()
         pm.setDevicePixelRatio(dpr)
-        if not pm.isNull():
-            self._logo.setPixmap(pm)
+        self._logo.setPixmap(pm)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -98,6 +113,8 @@ class WelcomePage(QWidget):
         logo = QLabel()
         self._logo = logo
         logo.setAlignment(Qt.AlignCenter)
+        # El pixmap no debe imponer tamano minimo (evita logo recortado/desbordado)
+        logo.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self._logo_path = os.path.join(self._images_dir, "logo.svg") if self._images_dir else "images/logo.svg"
         self._scale_logo()
         center.addWidget(logo, alignment=Qt.AlignCenter)

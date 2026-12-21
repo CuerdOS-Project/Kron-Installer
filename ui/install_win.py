@@ -477,7 +477,8 @@ class InstallWin(QWidget):
         self.setFocus()
 
     def _on_installation_success(self):
-        self._play_result(True, self._show_completion)
+        # Sin animacion: se muestra directamente el resultado.
+        self._show_completion()
 
     def _show_completion(self):
         # Navega a la página de finalización cuando la instalación termina.
@@ -490,7 +491,7 @@ class InstallWin(QWidget):
         # Prepara el detalle del fallo (y el log) antes de animar: las opciones
         # del overlay actuan sobre la pagina de error.
         self.pag_error.set_error(message, "/tmp/installation.log")
-        self._play_result(False, self._show_error, message)
+        self._show_error()
 
     def _show_error(self):
         self.stack.setCurrentWidget(self.pag_error)

@@ -77,10 +77,12 @@ class StatusBadge(QWidget):
         self._intro.finished.connect(self._pulse.start)
 
     def play(self):
+        # Sin animacion: se muestra el icono de resultado ya completo.
         self._pulse.stop()
         self._intro.stop()
-        self._progress = 0.0
-        self._intro.start()
+        self._progress = 1.0
+        self._static = True
+        self.update()
 
     def showEvent(self, ev):
         super().showEvent(ev)
@@ -108,7 +110,7 @@ class StatusBadge(QWidget):
         glyph = _ease(_seg(self._progress, 0.55, 0.95))
         p.translate(self.width() / 2.0, self.height() / 2.0)
 
-        if self._progress >= 1.0:
+        if self._progress >= 1.0 and not getattr(self, "_static", False):
             p.setBrush(Qt.BrushStyle.NoBrush)
             for k in (0.0, 0.5):
                 f = (self._idle + k) % 1.0

@@ -8,6 +8,7 @@ from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from utils import alongside
+from ui.combo import SafeComboBox as QComboBox  # popup dentro de la ventana (ver ui/combo.py)
 
 _APPLY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "install", "apply_layout.py")
 

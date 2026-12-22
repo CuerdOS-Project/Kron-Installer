@@ -14,6 +14,7 @@ from ui import fs_info
 from utils import alongside
 from ui.partition_editor import PartitionEditor
 from ui.alongside_page import AlongsidePage
+from ui.combo import SafeComboBox as QComboBox  # popup dentro de la ventana (ver ui/combo.py)
 
 
 class _CenteredColumn(QWidget):

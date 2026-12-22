@@ -103,10 +103,6 @@ class CompletionPage(QWidget):
         content_layout.addStretch(1)
         main_layout.addWidget(content_card, 1)
 
-    def showEvent(self, event):
-        super().showEvent(event)
-        reveal([self.success_title, self.success_msg, *self.tiles], delay=500, step=110)
-
     def translate_ui(self):
         self.titl.setText(self.tr("Instalación completada"))
         self.success_title.setText(self.tr("¡Bienvenido a CuerdOS!"))

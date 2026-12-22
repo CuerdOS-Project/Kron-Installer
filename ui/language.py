@@ -8,6 +8,7 @@ from utils.utils_locales import LanguageName, KeymapName
 from ui.title_widget import make_page_title
 from ui.worldmap import WorldMap, load_zone_tab
 from ui.keytest import KeyboardTestEdit
+from ui.combo import SafeComboBox as QComboBox  # popup dentro de la ventana (ver ui/combo.py)
 
 
 # Idioma principal por país (ISO-3166 -> ISO-639), para cuando la ISO no trae

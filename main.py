@@ -2,6 +2,7 @@ import sys
 import os
 import argparse
 
+from ui import hidpi
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QIcon
 
@@ -38,11 +39,22 @@ def parse_args():
         help="densidad de la interfaz: auto (segun la pantalla), normal, "
              "compact, o un numero entre 0.7 y 1.0",
     )
+    parser.add_argument(
+        "--scale",
+        dest="scale",
+        default="auto",
+        help="factor de escala HiDPI. Por defecto (auto) no se fuerza ninguno y "
+             "manda Qt/el sistema; con un numero (p. ej. 1.25, 1.5, 2) se fuerza. "
+             "Tambien se respeta QT_SCALE_FACTOR",
+    )
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
+
+    # HiDPI: debe configurarse antes de crear QApplication
+    hidpi.setup(args.scale)
 
     app = QApplication(sys.argv)
 

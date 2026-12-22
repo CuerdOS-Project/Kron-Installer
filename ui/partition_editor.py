@@ -24,6 +24,7 @@ from utils.partition_model import (
     LayoutModel, ModelError, FS_USES, MOUNTS, EFI_MOUNT, MIB, fs_of, normalize_mount,
 )
 from utils.system_utils import SystemDetector
+from ui.combo import SafeComboBox as QComboBox  # popup dentro de la ventana (ver ui/combo.py)
 
 PALETTE = ["#4f8fd6", "#c98a2b", "#8b5fc9", "#3fae6a", "#d6586a",
            "#2fb5b5", "#b9b13c", "#c7728f"]
